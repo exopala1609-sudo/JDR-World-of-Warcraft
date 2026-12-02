@@ -128,7 +128,17 @@ export function Metiers({ p, modifiable }: { p: Personnage; modifiable: boolean 
   const referentiel = useJeu((e) => e.referentiel);
   const estMJ = useJeu((e) => e.profil?.role === "mj");
   const [choix, setChoix] = useState<string[] | null>(null); // le choix en cours (fiche ouverte par le MJ)
-  if (!referentiel || !referentiel.metiers.length) return null;
+  if (!referentiel) return null;
+  if (!referentiel.metiers.length) {
+    return (
+      <details open>
+        <summary>Metiers</summary>
+        <p className="reputation__vide">
+          Aucun metier dans le referentiel : ajoute le fichier metiers.json dans le dossier referentiel, puis outils du MJ &gt; Recharger.
+        </p>
+      </details>
+    );
+  }
   const rangs = referentiel.creation.rangsMetier;
   const rang = rangMetier(p.niveau, rangs) as RangMetier;
   const pratiques = p.metiers ?? [];
