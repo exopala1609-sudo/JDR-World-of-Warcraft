@@ -7,6 +7,7 @@ import { Barre } from "@/ui/Barre";
 import { EVENEMENTS } from "@partage/protocole.js";
 import { useCible } from "@/ui/glisser";
 import { ImageDefaut } from "@/ui/ImageDefaut";
+import { cadrerPortrait, sexePortrait } from "@/ui/portraitDouble";
 import { avecInfobulle, versScene } from "@/ui/InfoBulle";
 
 // Couleurs de barre prevues par theme.css (fiches d'avant le referentiel).
@@ -31,6 +32,7 @@ function Portrait({
   repose,
   parDefaut,
   heros = false,
+  sexe = null,
 }: {
   nom: string;
   niveau: number;
@@ -38,6 +40,7 @@ function Portrait({
   repose: boolean;
   parDefaut: string | null;
   heros?: boolean; // un heros sans image : la silhouette (un PNJ : ses initiales)
+  sexe?: string | null; // une illustration double (homme | femme) : la bonne moitie
 }) {
   const [absent, setAbsent] = useState(false);
   const initiales = nom
@@ -57,6 +60,8 @@ function Portrait({
           src={`${fichier ? `/medias/portraits/${encodeURIComponent(fichier)}` : urlPortrait(nom)}?remplacement=non`}
           alt=""
           onError={() => setAbsent(true)}
+          className={sexePortrait(sexe)}
+          onLoad={cadrerPortrait}
           style={{ position: "relative" }}
         />
       )}
@@ -169,7 +174,7 @@ function CadreUnite({ p, principal, enLigne, choisi }: { p: Personnage; principa
 
   return (
     <div className={classes.join(" ") + depot.classes} {...proprietesCadre(p, enLigne)} {...depot.proprietes}>
-      <Portrait nom={p.nom} niveau={p.niveau} fichier={p.portrait} repose={p.repose} parDefaut={parDefaut} heros={Boolean(p.race)} />
+      <Portrait nom={p.nom} niveau={p.niveau} fichier={p.portrait} repose={p.repose} parDefaut={parDefaut} heros={Boolean(p.race)} sexe={p.sexe} />
       <div className="cadre-unite__infos">
         <div className="plaque-nom">
           <span className="plaque-nom__nom">{p.nom}</span>

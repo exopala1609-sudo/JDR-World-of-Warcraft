@@ -257,6 +257,14 @@ indifferents. Tous ces noms conviennent pour l'icone du Nain :
 - Les mots de rangement (`race`, `classe`, `icon`, `achievement`,
   `character`...) et les numeros sont ignores.
 
+- **L'ordre des mots** ne compte pas : `lightforged_draenei` = `draenei_lightforged`.
+- **Les illustrations doubles** du site de WoW (l'homme a gauche, la femme a
+  droite, sur une image large) : la table le detecte toute seule et ne montre
+  que la bonne moitie selon le sexe du personnage (ecran de creation, fiche,
+  cadres ; les cadres ronds zooment sur le visage). Nomme-les simplement
+  d'apres le peuple : `draenei.jpg`, `draenei-sancteforge.jpg`,
+  `humain-kul-tiras.jpg`...
+
 Les icones de peuple, de classe et de faction se posent **directement** dans
 `icones\` (pas dans un sous-dossier).
 

@@ -33,6 +33,7 @@ import { AnimationTirage } from "./AnimationTirage";
 import { ImageDefaut } from "@/ui/ImageDefaut";
 import { ChoixMetiers } from "@/jeu/Metiers";
 import { iconeDeRace, imagesPour, nomsDeClasse, portraitsDeRace } from "@partage/noms-images.js";
+import { cadrerPortrait, sexePortrait } from "@/ui/portraitDouble";
 import { avecInfobulle, CoucheInfobulle } from "@/ui/InfoBulle";
 
 type Base = Record<Caracteristique, number>;
@@ -461,7 +462,7 @@ function Creation({ referentiel }: { referentiel: Referentiel }) {
         </div>
         <div className="creation__portrait">
           {portrait ? (
-            <img src={`/medias/portraits/${encodeURIComponent(portrait)}`} alt={`Portrait ${race?.nom}`} />
+            <img src={`/medias/portraits/${encodeURIComponent(portrait)}`} alt={`Portrait ${race?.nom}`} className={sexePortrait(sexe)} onLoad={cadrerPortrait} />
           ) : portraitWow ? (
             <div className="creation__portrait-vide">
               <img className="creation__portrait-wow" src={portraitWow} alt={`Portrait ${race?.nom}`} />

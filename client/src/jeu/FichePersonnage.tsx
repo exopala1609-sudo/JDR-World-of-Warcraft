@@ -13,6 +13,7 @@ import { preparerGlisser, useCible } from "@/ui/glisser";
 import { Langues, Reputation } from "./Reputation";
 import { Metiers } from "./Metiers";
 import { ImageDefaut } from "@/ui/ImageDefaut";
+import { cadrerPortrait, sexePortrait } from "@/ui/portraitDouble";
 import { avecInfobulle } from "@/ui/InfoBulle";
 
 // Les emplacements d'equipement, disposes comme dans WoW (identifiants de shared/equipement.js).
@@ -89,6 +90,8 @@ function PortraitFiche({ p }: { p: Personnage }) {
       alt=""
       style={absent ? { visibility: "hidden" } : undefined}
       onError={() => setAbsent(true)}
+      className={sexePortrait(p.sexe)}
+      onLoad={cadrerPortrait}
     />
   );
 }

@@ -490,3 +490,15 @@
   opacity: 0.4;
   cursor: default;
 }
+/* Le portrait passe devant la silhouette par defaut ; une illustration double
+   remplit le cadre (voir theme.css). */
+.mannequin__modele img {
+  z-index: 1;
+}
+.mannequin__modele img[data-double] {
+  object-fit: cover;
+}
+/* Un portrait est affiche : la silhouette (ou les initiales) s'efface. */
+.mannequin__modele:has(img:not([style*="hidden"])) .mannequin__initiales {
+  display: none;
+}

@@ -6,6 +6,7 @@ import type { Rang } from "@/core/types";
 import { couleurRessource, ressourcePrincipale } from "@/jeu/CadresGroupe";
 import { Barre } from "@/ui/Barre";
 import { ImageDefaut } from "@/ui/ImageDefaut";
+import { cadrerPortrait, sexePortrait } from "@/ui/portraitDouble";
 import { avecInfobulle, versScene } from "@/ui/InfoBulle";
 
 const TEXTURE_DU_RANG: Record<Rang, RoleTexture> = {
@@ -92,7 +93,7 @@ export function CadreCible() {
       {rang !== "boss" || !texture ? (
         <div className="cadre-cible__portrait">
           {image ? (
-            <img src={image} alt="" onError={() => setImageAbsente(image)} />
+            <img src={image} alt="" onError={() => setImageAbsente(image)} className={sexePortrait(personnage?.sexe)} onLoad={cadrerPortrait} />
           ) : personnage?.race ? (
             <ImageDefaut genre="silhouette" classe="cadre-cible__initiales" />
           ) : (

@@ -186,3 +186,26 @@
   height: 100%;
   opacity: 0.35;
 }
+
+/* --- Illustrations "doubles" (homme a gauche, femme a droite) : client/src/ui/portraitDouble.ts ---
+   object-view-box (Chrome, Edge) garde exactement la bonne moitie ; ailleurs,
+   object-position s'en approche. Les cadres ronds zooment sur le visage. */
+img[data-double] {
+  object-fit: cover;
+}
+img[data-double].portrait-cote-gauche {
+  object-position: 0% 30%;
+  object-view-box: inset(0 52% 0 0);
+}
+img[data-double].portrait-cote-droit {
+  object-position: 100% 30%;
+  object-view-box: inset(0 0 0 52%);
+}
+.portrait img[data-double].portrait-cote-gauche,
+.cadre-cible__portrait img[data-double].portrait-cote-gauche {
+  object-view-box: inset(3% 61% 50% 11%);
+}
+.portrait img[data-double].portrait-cote-droit,
+.cadre-cible__portrait img[data-double].portrait-cote-droit {
+  object-view-box: inset(3% 11% 50% 61%);
+}

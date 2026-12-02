@@ -40,3 +40,12 @@ test("portraits : du bon sexe ou sans sexe, jamais ceux d'une autre lignee", () 
   assert.deepEqual(portraitsDeRace(portraits, "nain-sombrefer", nain, "masculin"), ["nain-sombrefer-1.png"]);
   assert.deepEqual(portraitsDeRace(portraits, "elfe-de-sang", elfe, "feminin"), ["elfe-de-sang-femme.png"]);
 });
+
+test("l'ordre des mots ne compte pas ; Kultirassiens et Sancteforge reconnus", () => {
+  const draenei = { id: "draenei", nom: "Draeneï" };
+  const humain = { id: "humain", nom: "Humain" };
+  assert.equal(iconeDeRace(["Draenei_Lightforged_Female.jpg"], "draenei-sancteforge", draenei, "feminin"), "Draenei_Lightforged_Female.jpg");
+  assert.equal(iconeDeRace(["race_lightforgeddraenei_male.jpg"], "draenei-sancteforge", draenei, "masculin"), "race_lightforgeddraenei_male.jpg");
+  assert.equal(iconeDeRace(["race_kultiran_female.jpg", "race_human_female.jpg"], "humain-kul-tiras", humain, "feminin"), "race_kultiran_female.jpg");
+  assert.equal(iconeDeRace(["race_human_female.jpg"], "humain-kul-tiras", humain, "feminin"), "race_human_female.jpg"); // sinon l'humain
+});

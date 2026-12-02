@@ -29,28 +29,31 @@ const MOTS_DE_RANGEMENT = new Set([
 const MOTS_MASCULINS = new Set(["male", "masculin", "homme", "man", "m"]);
 const MOTS_FEMININS = new Set(["female", "feminin", "femme", "woman", "f"]);
 
-// Les noms anglais de WoW (Achievement_Character_Dwarf_Male...), par apparence.
+// Les noms anglais de WoW (Achievement_Character_Dwarf_Male...) et quelques
+// synonymes, par apparence. L'ordre des mots ne compte pas : "lightforged-draenei"
+// reconnait aussi "Draenei_Lightforged_Male.jpg".
 export const NOMS_ANGLAIS_RACES = {
   humain: ["human"],
+  "humain-kul-tiras": ["kul-tiran", "kul-tiran-human", "kul-tiras", "kultirassien"],
   nain: ["dwarf"],
-  "nain-sombrefer": ["darkirondwarf", "darkiron"],
-  terrestre: ["earthendwarf", "earthen"],
+  "nain-sombrefer": ["dark-iron-dwarf", "dark-iron"],
+  terrestre: ["earthen-dwarf", "earthen"],
   gnome: ["gnome"],
   mecagnome: ["mechagnome"],
-  "elfe-de-la-nuit": ["nightelf"],
-  "elfe-de-sang": ["bloodelf"],
-  "elfe-du-vide": ["voidelf"],
-  "haut-elfe": ["highelf"],
+  "elfe-de-la-nuit": ["night-elf"],
+  "elfe-de-sang": ["blood-elf"],
+  "elfe-du-vide": ["void-elf"],
+  "haut-elfe": ["high-elf"],
   sacrenuit: ["nightborne"],
   draenei: ["draenei"],
-  "draenei-sancteforge": ["lightforgeddraenei", "lightforged"],
+  "draenei-sancteforge": ["lightforged-draenei", "lightforged", "sancteforge"],
   worgen: ["worgen"],
   orc: ["orc"],
-  "mort-vivant": ["undead", "forsaken", "scourge"],
+  "mort-vivant": ["undead", "forsaken", "scourge", "reprouve"],
   tauren: ["tauren"],
-  "tauren-haut-roc": ["highmountaintauren", "highmountain"],
+  "tauren-haut-roc": ["highmountain-tauren", "highmountain"],
   troll: ["troll"],
-  "troll-zandalari": ["zandalaritroll", "zandalari"],
+  "troll-zandalari": ["zandalari-troll", "zandalari"],
   gobelin: ["goblin"],
   pandaren: ["pandaren"],
   dracthyr: ["dracthyr"],
@@ -74,7 +77,7 @@ export const NOMS_ANGLAIS_CLASSES = {
   guerrier: ["warrior"],
 };
 
-/** Ce qu'un nom de fichier montre : { coeur: "bloodelf", sexe: "feminin" | "masculin" | null }. */
+/** Ce qu'un nom de fichier montre : { coeur: "bloodelf", mots: "blood|elf", sexe: "feminin" | "masculin" | null }. */
 function lireNom(fichier) {
   const mots = normaliserNom(fichier).split("-").filter(Boolean);
   let sexe = null;
@@ -85,7 +88,7 @@ function lireNom(fichier) {
     else if (MOTS_FEMININS.has(mot)) sexe = "feminin";
     else restants.push(mot);
   }
-  return { coeur: restants.join(""), sexe };
+  return { coeur: restants.join(""), mots: [...restants].sort().join("|"), sexe };
 }
 
 /**
@@ -97,10 +100,11 @@ function lireNom(fichier) {
  * @returns {string[]}
  */
 export function imagesPour(fichiers, noms, { sexe = null, tous = true } = {}) {
-  const cles = [...new Set(noms.filter(Boolean).map(compacter))];
+  // Chaque nom : en un bloc ("lightforgeddraenei") et en mots tries ("draenei|lightforged").
+  const cles = noms.filter(Boolean).map((n) => ({ bloc: compacter(n), mots: normaliserNom(n).split("-").sort().join("|") }));
   const rang = (f) => {
-    const { coeur, sexe: s } = lireNom(f);
-    const i = cles.indexOf(coeur);
+    const { coeur, mots, sexe: s } = lireNom(f);
+    const i = cles.findIndex((c) => c.bloc === coeur || c.mots === mots);
     if (i < 0) return null;
     // 0 : le bon sexe (ou aucun sexe demande) ; 1 : image sans sexe ; 2 : l'autre sexe.
     const ecart = !sexe || s === sexe ? 0 : !s ? 1 : 2;

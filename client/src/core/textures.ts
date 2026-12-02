@@ -177,6 +177,7 @@ const RACES_WOW: Record<string, string[]> = {
   "troll-zandalari": ["ZandalariTroll", "Troll"],
   terrestre: ["EarthenDwarf", "Dwarf"],
   "nain-sombrefer": ["DarkIronDwarf", "Dwarf"],
+  "humain-kul-tiras": ["KulTiran", "Human"],
   vulperin: ["Vulpera"],
   haranir: ["Haranir"],
 };
