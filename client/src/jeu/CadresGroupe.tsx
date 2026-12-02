@@ -6,6 +6,7 @@ import type { Personnage, Ressource } from "@/core/types";
 import { Barre } from "@/ui/Barre";
 import { EVENEMENTS } from "@partage/protocole.js";
 import { useCible } from "@/ui/glisser";
+import { ImageDefaut } from "@/ui/ImageDefaut";
 import { avecInfobulle, versScene } from "@/ui/InfoBulle";
 
 // Couleurs de barre prevues par theme.css (fiches d'avant le referentiel).
@@ -23,7 +24,21 @@ export function couleurRessource(r: Ressource) {
   return APPARENCES_DU_THEME.has(r.apparence) ? `var(--ressource-${r.apparence})` : "var(--ressource-autre)";
 }
 
-function Portrait({ nom, niveau, fichier, repose, parDefaut }: { nom: string; niveau: number; fichier: string | null; repose: boolean; parDefaut: string | null }) {
+function Portrait({
+  nom,
+  niveau,
+  fichier,
+  repose,
+  parDefaut,
+  heros = false,
+}: {
+  nom: string;
+  niveau: number;
+  fichier: string | null;
+  repose: boolean;
+  parDefaut: string | null;
+  heros?: boolean; // un heros sans image : la silhouette (un PNJ : ses initiales)
+}) {
   const [absent, setAbsent] = useState(false);
   const initiales = nom
     .split(/\s+/)
@@ -35,7 +50,7 @@ function Portrait({ nom, niveau, fichier, repose, parDefaut }: { nom: string; ni
     // "Repose" (apres un repos long) : le portrait luit doucement et le niveau
     // laisse la place a "Zzz", comme l'etat "Reposé" de WoW.
     <div className={`portrait${repose ? " portrait--repose" : ""}`}>
-      <div className="portrait__initiales">{initiales}</div>
+      {heros ? <ImageDefaut genre="silhouette" classe="portrait__initiales" /> : <div className="portrait__initiales">{initiales}</div>}
       {/* Ton image portraits/<nom>.png si elle existe ; sinon les initiales. */}
       {!absent && (
         <img
@@ -154,7 +169,7 @@ function CadreUnite({ p, principal, enLigne, choisi }: { p: Personnage; principa
 
   return (
     <div className={classes.join(" ") + depot.classes} {...proprietesCadre(p, enLigne)} {...depot.proprietes}>
-      <Portrait nom={p.nom} niveau={p.niveau} fichier={p.portrait} repose={p.repose} parDefaut={parDefaut} />
+      <Portrait nom={p.nom} niveau={p.niveau} fichier={p.portrait} repose={p.repose} parDefaut={parDefaut} heros={Boolean(p.race)} />
       <div className="cadre-unite__infos">
         <div className="plaque-nom">
           <span className="plaque-nom__nom">{p.nom}</span>

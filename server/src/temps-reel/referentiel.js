@@ -5,6 +5,7 @@
 // aucun secret. Seul le MJ peut le recharger apres avoir modifie les fichiers.
 import { EVENEMENTS } from "../../../shared/protocole.js";
 import { resumerReferentiel, situerErreur } from "../donnees/referentiel.js";
+import { imagesAttendues, nomsDesImages } from "../images-attendues.js";
 import { listerImages } from "../medias.js";
 
 export function brancher(socket, ctx) {
@@ -12,6 +13,13 @@ export function brancher(socket, ctx) {
 
   // Les portraits proposes a l'ecran de creation (le dossier est deja public).
   ctx.guichet(socket, EVENEMENTS.PORTRAITS_LISTER, null, () => ({ fichiers: listerImages(ctx.config, "portraits") }));
+
+  // Outil du MJ "Images manquantes" : ce que la table cherche, et ce qui manque.
+  ctx.guichet(socket, EVENEMENTS.IMAGES_ATTENDUES, null, () => {
+    ctx.exigerMJ(socket, "lister les images");
+    const fichiers = { icones: nomsDesImages(ctx.config.dossiers.icones), portraits: nomsDesImages(ctx.config.dossiers.portraits, 0) };
+    return { images: imagesAttendues(ctx.referentiel.lister(), fichiers) };
+  });
 
   ctx.guichet(socket, EVENEMENTS.REFERENTIEL_RECHARGER, null, () => {
     ctx.exigerMJ(socket, "recharger le referentiel");

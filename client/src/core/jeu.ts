@@ -49,6 +49,7 @@ export type EtatJeu = {
     carnet: boolean;
     attaques: boolean; // MJ : les attaques d'un monstre (voir "attaquant")
     creationMJ: boolean; // MJ : methodes de creation et tirages aux des
+    imagesMJ: boolean; // MJ : images attendues ou manquantes
   };
   attaquant: string | null; // MJ : le monstre dont la fenetre des attaques est ouverte
   notes: Note[] | null; // MON carnet de notes (charge a l'ouverture)
@@ -81,6 +82,7 @@ export const FENETRES_FERMEES: EtatJeu["fenetres"] = {
   carnet: false,
   attaques: false,
   creationMJ: false,
+  imagesMJ: false,
 };
 
 const ETAT_INITIAL: EtatJeu = {

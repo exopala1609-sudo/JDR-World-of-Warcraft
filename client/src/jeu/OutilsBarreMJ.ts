@@ -1,5 +1,6 @@
 // Les outils du MJ poses sur SA barre d'actions (page 1), a la place des
 // sorts : un clic, ou la touche 1 a =, comme un raccourci de WoW.
+// ATTENTION : 12 cases au plus (touches 1 a =) ; un outil en trop serait cache.
 // (Ces boutons ne font qu'OUVRIR des fenetres ou ENVOYER des demandes : le
 // serveur refuse tout ce qui vient d'un joueur. Voir docs/ARCHITECTURE.md.)
 import { EVENEMENTS } from "@partage/protocole.js";
@@ -31,7 +32,7 @@ function reposLongTable() {
 }
 
 // Reglage de la table : les joueurs peuvent-ils modifier eux-memes les PV de leur personnage ?
-async function basculerPvJoueurs() {
+export async function basculerPvJoueurs() {
   const permis = !jeu.lire().table?.reglages?.joueursModifientPv;
   const r = await jeu.demander(EVENEMENTS.TABLE_REGLER, { joueursModifientPv: permis });
   if (r.ok) {
@@ -44,7 +45,7 @@ async function basculerPvJoueurs() {
 }
 
 // Reglage de la table : les joueurs peuvent-ils cocher "Ignorer les restrictions de lore" a la creation ?
-async function basculerLoreLibre() {
+export async function basculerLoreLibre() {
   const permis = !jeu.lire().table?.reglages?.loreLibre;
   const r = await jeu.demander(EVENEMENTS.TABLE_REGLER, { loreLibre: permis });
   if (r.ok) {
@@ -73,25 +74,18 @@ export const OUTILS_MJ: OutilMJ[] = [
   { symbole: "☾", icone: "outil-repos", nom: "Repos long (table)", aide: "Repos long pour toute la table. Deux appuis pour confirmer.", action: reposLongTable },
   { symbole: "✎", icone: "outil-carnet", nom: "Carnet du MJ", aide: "Tes notes privees (aussi : touche N).", action: () => basculer("carnet"), actif: (e) => e.fenetres.carnet },
   {
-    symbole: "♥",
-    nom: "PV par les joueurs",
-    aide: "Allume : chaque joueur peut modifier lui-meme les PV de son personnage. Eteint : seul le MJ.",
-    action: basculerPvJoueurs,
-    actif: (e) => Boolean(e.table?.reglages?.joueursModifientPv),
-  },
-  {
-    symbole: "⚑",
-    nom: "Lore libre",
-    aide: "Allume : a la creation, les joueurs peuvent cocher \"Ignorer les restrictions de lore\". Eteint : le lore du livre s'applique.",
-    action: basculerLoreLibre,
-    actif: (e) => Boolean(e.table?.reglages?.loreLibre),
-  },
-  {
-    symbole: "⚅",
-    nom: "Creation",
-    aide: "Methodes de caracteristiques permises a la table, et relances des tirages aux des des joueurs.",
+    symbole: "⚙",
+    nom: "Table",
+    aide: "Reglages de la table (PV par les joueurs, lore libre) et creation des personnages (methodes, tirages aux des).",
     action: () => basculer("creationMJ"),
     actif: (e) => e.fenetres.creationMJ,
+  },
+  {
+    symbole: "▣",
+    nom: "Images",
+    aide: "Les images que la table cherche (emblemes, peuples, classes, portraits) et celles qui manquent dans ton dossier.",
+    action: () => basculer("imagesMJ"),
+    actif: (e) => e.fenetres.imagesMJ,
   },
   { symbole: "↻", icone: "outil-recharger", nom: "Recharger", aide: "Relire les fichiers du compendium et du referentiel apres modification.", action: recharger },
 ];

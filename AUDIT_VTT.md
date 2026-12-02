@@ -778,3 +778,18 @@ Réalisé :
 - tests : 213, tous verts ; essai réel dans le navigateur.
 
 Pas automatisé : la quantité et la valeur des ressources récoltées, la fabrication elle-même (coût, durée) : le MJ les gère avec le livre.
+
+---
+
+# Suivi — création de personnage, étape 5 : les images (2 décembre 2026)
+
+Réalisé (propositions faites à l'utilisateur, qui a demandé de passer à l'étape) :
+- liste des images attendues d'après le référentiel : emblèmes de faction, icônes de peuple (et de lignée, facultatives), icônes de classe, portraits par apparence ; présentes ou manquantes ;
+  - script `npm run images` : affichage + fichier `images-attendues.txt` dans le dossier de données ;
+  - outil MJ **▣ Images** ;
+- images par défaut dessinées pour le projet (`client/public/defaut/`, libres de droits) : silhouette (peuples, portraits des héros) et blason teinté (classes, factions), à la place des initiales ; l'image de WoW reste prioritaire si elle est dans `interface` ;
+- icône par lignée : `race-elfe-de-sang`, `race-nain-sombrefer`... avant celle du peuple ;
+- barre du MJ : elle n'a que 12 cases et comptait 14 outils depuis les étapes 1-2 (« Recharger » était caché). « PV par les joueurs », « Lore libre », méthodes et tirages sont regroupés dans la fenêtre **⚙ Table** ;
+- tests : 216, tous verts ; essai réel dans le navigateur.
+
+Le sprint « création de personnage » (étapes 1 à 5) est terminé côté code. Restent : mise à jour de `main` et du NAS, puis les ressources du livre.

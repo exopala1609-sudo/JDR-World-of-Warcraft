@@ -55,6 +55,10 @@ L'ecran de creation propose, au centre, les images de `portraits\` dont le nom
 commence par l'identifiant de la race (celui de `races.json`), suivi d'un
 tiret ou d'un point. Le joueur les fait defiler avec les fleches.
 
+Une lignee qui a sa propre apparence (champ `apparence` dans `races.json`) a
+ses propres portraits : un elfe de sang cherche `elfe-de-sang-1.png`, un nain
+Sombrefer `nain-sombrefer-1.png`.
+
 | Race | Fichiers proposes |
 |---|---|
 | Orc | `orc-1.png`, `orc-2.png`, `orc-femme.webp`... |
@@ -74,7 +78,8 @@ personnage en minuscules, sans accents, les espaces remplaces par des tirets :
 | Jaina Portvaillant | `jaina-portvaillant.png` |
 
 Le portrait apparait dans les cadres du groupe et au centre de la fiche de
-personnage. Sans image, les initiales s'affichent.
+personnage. Sans image : le portrait de WoW s'il est dans `interface\`, sinon
+une **silhouette** neutre (les monstres et PNJ gardent leurs initiales).
 
 ## Bibliotheque d'icones et selecteur
 
@@ -224,7 +229,31 @@ Formats : `.png`, `.jpg`, `.webp`, `.gif`, `.svg`. Sans image : un carre gris.
 L'ecran de creation cherche, sauf autre nom indique dans le referentiel :
 `faction-alliance.png`, `faction-horde.png`, `race-orc.png`, `race-nain.png`...,
 `classe-guerrier.png`, `classe-roublard.png`... (l'`id`, pas le nom affiche).
-Sans image : une pastille avec les initiales, a la couleur de la classe.
+Une lignee peut avoir sa propre icone : `race-elfe-de-sang.png`,
+`race-nain-sombrefer.png`... (facultatif : sinon l'icone du peuple sert).
+Sans image : l'image de WoW si elle est dans `interface\`, sinon une
+**silhouette** neutre (peuples) ou un **blason** a la couleur de la classe
+(classes, factions). Ces deux images sont dessinees pour le projet
+(`client/public/defaut/`), libres de droits.
+
+### La liste des images a deposer
+
+Pour savoir exactement quels fichiers la table cherche avec TON referentiel,
+et lesquels manquent deja :
+
+- en jeu, outil du MJ **▣ Images** : la liste des images manquantes (case a
+  cocher pour voir aussi les presentes) ;
+- ou, serveur arrete ou non, dans l'Invite de commandes :
+
+  ```
+  npm run images
+  ```
+
+  La liste s'affiche, et elle est enregistree dans ton dossier de donnees :
+  `images-attendues.txt` (a ouvrir au Bloc-notes ou a imprimer).
+
+Tailles conseillees : icones 64 x 64 pixels (carrees), portraits 512 x 512
+pixels (carres, visage centre). Extension libre (`.png`, `.webp`, `.jpg`...).
 
 ## Les griffons de la barre d'actions
 

@@ -450,6 +450,13 @@ test("metiers : le joueur ne change de metier que si le MJ ouvre le choix ; le M
   await choisir(mj, []);
 });
 
+test("images attendues : seul le MJ consulte la liste", async () => {
+  assert.equal((await demander(thrall, EVENEMENTS.IMAGES_ATTENDUES, {})).ok, false);
+  const r = await demander(mj, EVENEMENTS.IMAGES_ATTENDUES, {});
+  assert.ok(r.images.some((i) => i.fichier === "race-orc.png" && i.dossier === "icones"));
+  assert.ok(r.images.some((i) => i.dossier === "portraits"));
+});
+
 test("l'ecran de creation est reserve aux joueurs", async () => {
   const r = await demander(mj, EVENEMENTS.CREATION_VALIDER, { donnees: {} });
   assert.deepEqual(r, { ok: false, erreur: "Le MJ cree ses personnages depuis les outils du MJ." });

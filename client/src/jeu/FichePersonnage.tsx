@@ -12,6 +12,7 @@ import { Fenetre } from "@/ui/Fenetre";
 import { preparerGlisser, useCible } from "@/ui/glisser";
 import { Langues, Reputation } from "./Reputation";
 import { Metiers } from "./Metiers";
+import { ImageDefaut } from "@/ui/ImageDefaut";
 import { avecInfobulle } from "@/ui/InfoBulle";
 
 // Les emplacements d'equipement, disposes comme dans WoW (identifiants de shared/equipement.js).
@@ -228,14 +229,18 @@ export function FichePersonnage({ position }: { position: { x: number; y: number
           </div>
           <div className="mannequin__modele">
             {/* Ton image portraits/<nom>.png si elle existe ; sinon les initiales. */}
-            <span className="mannequin__initiales titre-or">
-              {p.nom
-                .split(/\s+/)
-                .map((mot) => mot[0])
-                .join("")
-                .slice(0, 2)
-                .toUpperCase()}
-            </span>
+            {p.race ? (
+              <ImageDefaut genre="silhouette" classe="mannequin__initiales" />
+            ) : (
+              <span className="mannequin__initiales titre-or">
+                {p.nom
+                  .split(/\s+/)
+                  .map((mot) => mot[0])
+                  .join("")
+                  .slice(0, 2)
+                  .toUpperCase()}
+              </span>
+            )}
             <PortraitFiche p={p} />
           </div>
           <div className="mannequin__colonne mannequin__colonne--droite">

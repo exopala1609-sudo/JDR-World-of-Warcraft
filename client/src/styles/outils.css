@@ -1158,3 +1158,51 @@
 .creation-mj__vide {
   color: var(--texte-doux);
 }
+
+/* --- Fenetre "Images" du MJ (images attendues ou manquantes) ------------------------------ */
+.images-mj {
+  width: 640px;
+}
+.images-mj__resume {
+  margin: 0 0 8px;
+  font-family: var(--police-lecture);
+  font-size: 15px;
+}
+.images-mj__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--police-lecture);
+  font-size: 14px;
+}
+.images-mj__liste {
+  max-height: 420px;
+  margin-top: 8px;
+  overflow-y: auto;
+}
+.images-mj__titre {
+  margin: 8px 0 4px;
+  color: var(--or);
+  font-family: var(--police-ui);
+  font-size: 15px;
+  font-weight: normal;
+}
+.images-mj__ligne {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  padding: 2px 0;
+  color: #ff8a7a;
+  font-family: var(--police-lecture);
+  font-size: 14px;
+}
+.images-mj__ligne code {
+  overflow-wrap: anywhere;
+}
+.images-mj__ligne--ok {
+  color: #8fdc7a;
+}
+.images-mj__ligne--facultatif {
+  color: var(--texte-doux);
+}

@@ -11,7 +11,7 @@
 {
   "creation": {
     // Méthodes possibles. Retire-en une pour l'interdire partout. À chaque
-    // table, le MJ choisit en plus lesquelles il permet (outil « Création »).
+    // table, le MJ choisit en plus lesquelles il permet (fenêtre « ⚙ Table »).
     //   "tableau-standard" : il répartit les valeurs ci-dessous ;
     //   "achat-de-points"  : il dépense un budget de points ;
     //   "tirage-4d6"       : le serveur lance six fois 4d6 (on garde les

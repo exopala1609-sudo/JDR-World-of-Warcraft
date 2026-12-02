@@ -50,6 +50,7 @@ export const EVENEMENTS = /** @type {const} */ ({
   // Referentiel : factions, races, classes (regles de creation, publiques)
   REFERENTIEL_LISTER: "referentiel:lister",
   REFERENTIEL_RECHARGER: "referentiel:recharger", // MJ
+  IMAGES_ATTENDUES: "images:attendues", // MJ : images du referentiel presentes ou manquantes
   PORTRAITS_LISTER: "portraits:lister", // les images du dossier portraits/ (ecran de creation)
 
   // Compendium, inventaire, grimoire

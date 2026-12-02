@@ -1,6 +1,7 @@
 import { EVENEMENTS } from "@partage/protocole.js";
 import { methodesDeLaTable } from "@partage/creation.js";
 import { jeu, useJeu } from "@/core/jeu";
+import { basculerLoreLibre, basculerPvJoueurs } from "@/jeu/OutilsBarreMJ";
 import type { MethodeCaracteristiques } from "@/core/types";
 import { Fenetre } from "@/ui/Fenetre";
 
@@ -40,7 +41,16 @@ export function FenetreCreationMJ({ position }: { position: { x: number; y: numb
   const tirages = Object.values(table.tirages ?? {});
 
   return (
-    <Fenetre titre="Creation des personnages" classe="creation-mj" positionInitiale={position} surFermer={fermer}>
+    <Fenetre titre="Reglages de la table" classe="creation-mj" positionInitiale={position} surFermer={fermer}>
+      <section className="creation-mj__section">
+        <h3 className="creation-mj__titre">En jeu</h3>
+        <label className="creation-mj__case" title="Coche : chaque joueur peut modifier lui-meme les PV, ressources et etats de son personnage.">
+          <input type="checkbox" checked={Boolean(table.reglages?.joueursModifientPv)} onChange={basculerPvJoueurs} /> Les joueurs modifient eux-memes leurs PV
+        </label>
+        <label className="creation-mj__case" title={'Coche : a la creation, les joueurs peuvent cocher "Ignorer les restrictions de lore".'}>
+          <input type="checkbox" checked={Boolean(table.reglages?.loreLibre)} onChange={basculerLoreLibre} /> Lore libre a la creation
+        </label>
+      </section>
       <section className="creation-mj__section">
         <h3 className="creation-mj__titre">Methodes permises a cette table</h3>
         {regles.methodes.map((m) => (

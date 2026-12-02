@@ -30,6 +30,7 @@ import { jeu, useJeu } from "@/core/jeu";
 import { urlIcone } from "@/core/medias";
 import type { AnnonceTirage, Caracteristique, ChoixOption, Classe, Historique, MethodeCaracteristiques, Race, Referentiel, Table, TirageCreation } from "@/core/types";
 import { AnimationTirage } from "./AnimationTirage";
+import { ImageDefaut } from "@/ui/ImageDefaut";
 import { ChoixMetiers } from "@/jeu/Metiers";
 import { avecInfobulle, CoucheInfobulle } from "@/ui/InfoBulle";
 
@@ -322,7 +323,7 @@ function Creation({ referentiel }: { referentiel: Referentiel }) {
                 </>
               ))}
             >
-              <Image src={urlIcone(f.embleme)} texte={f.nom.slice(0, 1)} classe="banniere__embleme" secours={textures[`logo-${f.id}`]} />
+              <Image sources={[urlIcone(f.embleme), textures[`logo-${f.id}`]]} classe="banniere__embleme" defaut="blason" couleur={f.couleur} />
               <span className="banniere__nom">{f.nom}</span>
             </button>
           ))}
@@ -339,11 +340,15 @@ function Creation({ referentiel }: { referentiel: Referentiel }) {
             <BoutonChoix
               key={r.id}
               nom={r.nom}
-              icone={r.icone}
+              icones={[
+                apparenceAffichee(r) !== r.id ? urlIcone(`race-${apparenceAffichee(r)}`) : null, // l'icone de la lignee (facultative)
+                urlIcone(r.icone),
+                textures[`portrait-${apparenceAffichee(r)}-${sexe}`] ?? textures[`portrait-${r.id}-${sexe}`],
+              ]}
+              defaut="silhouette"
               actif={r.id === race?.id}
               onClick={() => choisirRace(r)}
               aide={<AideRace race={r} />}
-              secours={textures[`portrait-${apparenceAffichee(r)}-${sexe}`] ?? textures[`portrait-${r.id}-${sexe}`]}
             />
           ))}
         </div>
@@ -452,7 +457,11 @@ function Creation({ referentiel }: { referentiel: Referentiel }) {
             </div>
           ) : (
             <div className="creation__portrait-vide">
-              <Image src={race ? urlIcone(race.icone) : ""} texte={race?.nom.slice(0, 2) ?? "?"} classe="creation__portrait-icone" />
+              <Image
+                sources={race ? [apparence !== race.id ? urlIcone(`race-${apparence}`) : null, urlIcone(race.icone)] : []}
+                classe="creation__portrait-icone"
+                defaut="silhouette"
+              />
               <p>
                 Aucun portrait pour cette race.
                 <br />
@@ -486,13 +495,13 @@ function Creation({ referentiel }: { referentiel: Referentiel }) {
               <BoutonChoix
                 key={c.id}
                 nom={c.nom}
-                icone={c.icone}
+                icones={[urlIcone(c.icone), textures[`classe-${c.id}` as RoleTexture]]}
+                defaut="blason"
                 couleur={c.couleur}
                 actif={c.id === classe?.id}
                 interdit={Boolean(horsLore)}
                 onClick={() => !horsLore && choisirClasse(c.id)}
                 aide={<AideClasse classe={c} horsLore={horsLore} />}
-                secours={textures[`classe-${c.id}` as RoleTexture]}
               />
             );
           })}
@@ -702,18 +711,34 @@ function ajusterOptions(race: Race, actuels: Record<string, string>, idFaction: 
 
 // --- Briques de l'ecran ---------------------------------------------------------------------
 
-/** Image du dossier icones/ ; si elle manque, une pastille avec des initiales. */
-/** Une image du dossier icones/ ; absente : l'image de secours (texture de WoW), sinon des initiales. */
-function Image({ src, texte, classe, secours }: { src: string; texte: string; classe: string; secours?: string | null }) {
-  const [absente, setAbsente] = useState(false);
-  useEffect(() => setAbsente(false), [src]);
-  if ((absente || !src) && secours) return <img className={classe} src={secours} alt="" />;
-  if (absente || !src) return <span className={`${classe} image-absente`}>{texte.toUpperCase()}</span>;
-  return <img className={classe} src={`${src}?remplacement=non`} alt="" onError={() => setAbsente(true)} />;
+/**
+ * Une image du dossier icones/ : on essaie chaque source dans l'ordre (ex. l'icone
+ * de la lignee, puis celle du peuple, puis l'image de WoW) ; si aucune n'existe,
+ * l'image par defaut (silhouette ou blason).
+ */
+function Image({ sources, classe, defaut, couleur }: { sources: (string | null | undefined)[]; classe: string; defaut: "silhouette" | "blason"; couleur?: string }) {
+  const liste = sources.filter((s): s is string => Boolean(s));
+  const cle = liste.join("|");
+  const [index, setIndex] = useState(0);
+  useEffect(() => setIndex(0), [cle]);
+  if (index >= liste.length) return <ImageDefaut genre={defaut} classe={classe} couleur={couleur} />;
+  const src = liste[index];
+  // Les images du dossier icones/ : sans carre gris de remplacement (on passe a la suivante).
+  const url = src.startsWith("/medias/icones/") ? `${src}?remplacement=non` : src;
+  return <img className={classe} src={url} alt="" onError={() => setIndex((i) => i + 1)} />;
 }
 
-function BoutonChoix(props: { nom: string; icone: string; couleur?: string; actif: boolean; interdit?: boolean; onClick: () => void; aide: React.ReactNode; secours?: string | null }) {
-  const { nom, icone, couleur, actif, interdit, onClick, aide, secours } = props;
+function BoutonChoix(props: {
+  nom: string;
+  icones: (string | null | undefined)[]; // les images a essayer, dans l'ordre
+  defaut: "silhouette" | "blason";
+  couleur?: string;
+  actif: boolean;
+  interdit?: boolean;
+  onClick: () => void;
+  aide: React.ReactNode;
+}) {
+  const { nom, icones, defaut, couleur, actif, interdit, onClick, aide } = props;
   return (
     <button
       type="button"
@@ -724,7 +749,7 @@ function BoutonChoix(props: { nom: string; icone: string; couleur?: string; acti
       aria-disabled={interdit}
       {...avecInfobulle(() => aide)}
     >
-      <Image src={urlIcone(icone)} texte={nom.slice(0, 2)} classe="choix__icone" secours={secours} />
+      <Image sources={icones} classe="choix__icone" defaut={defaut} couleur={couleur} />
       <span className="choix__nom">{nom}</span>
     </button>
   );

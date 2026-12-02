@@ -160,7 +160,7 @@ de la faction choisie.
 
 La **restriction de lore** liste les peuples (et, si besoin, les choix
 d'option) qui ont accès à la classe. Le MJ peut la lever pour sa table avec
-l'outil **⚑ Lore libre** : le joueur voit alors une case « Ignorer les
+la fenêtre **⚙ Table** (case « Lore libre ») : le joueur voit alors une case « Ignorer les
 restrictions de lore ».
 
 ```jsonc
@@ -268,7 +268,7 @@ règles **officielles de D&D 5e** s'appliquent.
 
 | Champ | Défaut (officiel) |
 |---|---|
-| `methodes` | `["tableau-standard", "achat-de-points", "tirage-4d6"]`. À chaque table, le MJ choisit en plus lesquelles il permet (outil **⚅ Création**) |
+| `methodes` | `["tableau-standard", "achat-de-points", "tirage-4d6"]`. À chaque table, le MJ choisit en plus lesquelles il permet (fenêtre **⚙ Table**) |
 | `tableauStandard` | `[15, 14, 13, 12, 10, 8]` (exactement 6 valeurs) |
 | `achatDePoints` | budget `27`, coûts `8`→0 ... `13`→5, `14`→7, `15`→9 (sans trou) |
 | `caracteristiqueMaximale` | `20`, plafond après bonus de race |
@@ -276,7 +276,7 @@ règles **officielles de D&D 5e** s'appliquent.
 **Tirage aux dés (`tirage-4d6`)** : le serveur lance six fois 4d6 et garde
 les 3 meilleurs dés ; toute la table voit le résultat dans la discussion. Le
 joueur répartit ses six valeurs comme il veut. Il a **2 relances**
-offertes ; au-delà, le MJ en accorde d'autres (fenêtre **⚅ Création**).
+offertes ; au-delà, le MJ en accorde d'autres (fenêtre **⚙ Table**).
 Recharger la page ne donne pas de relance. Le joueur garde toujours son
 **meilleur** tirage (le total le plus haut).
 | `restrictionsRaceClasse` | `true`. `false` = plus aucune restriction de lore, pour toutes les tables |
