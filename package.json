@@ -27,5 +27,8 @@
   "allowScripts": {
     "esbuild": true,
     "cloudflared": false
+  },
+  "overrides": {
+    "ws": "^8.23.1"
   }
 }
