@@ -36,6 +36,7 @@ modèles du projet (`exemples/referentiel/`), avec un `LISEZ-MOI.txt`.
 | `dons.json` | Dons : d'origine, généraux... (le texte est affiché, pas appliqué) |
 | `langues.json` | Langues : table de faction où on les choisit, langues rares |
 | `renommees.json` | Factions de renommée (Forgefer, Kirin Tor...) et leurs avantages par palier |
+| `metiers.json` | Métiers (Herboristerie, Forge...) : prérequis, test de récolte, recettes par rang |
 | `creation.json` | Tableau standard, achat de points, plafond, restrictions on/off |
 
 Ce découpage n'est qu'une convention : le serveur lit **tous** les `.json` du
@@ -213,6 +214,23 @@ En jeu, seul le MJ la change (fiche du personnage, touche C). Les paliers
 (`paliersRenommee`, dans `creation`) sont ceux de WoW : Hostile (moins de 0),
 Neutre (0), Amical (3), Honoré (10), Révéré (25), Exalté (50).
 
+### Métier
+
+| Champ | Valeurs |
+|---|---|
+| `id`, `nom`, `description` | |
+| `categorie` | `recolte` ou `production` |
+| `principal` | facultatif, `true` par défaut. `false` : métier secondaire (Cuisine, Pêche, Archéologie), sans limite |
+| `prerequis` | facultatif. Outil à maîtriser : affiché, pas bloqué (le MJ juge) |
+| `test` | facultatif (récolte). `{ "caracteristique": "sagesse", "competence": "Survie" }` |
+| `recettes` | facultatif. `[{ "rang": "apprenti", "texte": "..." }]` : ce que chaque rang permet de fabriquer |
+
+Comme dans WoW, un personnage a au plus `metiersPrincipauxMax` (2) métiers
+principaux. Le rang suit le bonus de maîtrise (`rangsMetier`) : Apprenti +2,
+Compagnon +3, Expert +4, Artisan +5, Maître +6. Les métiers se choisissent à
+la création ; ensuite, le joueur en change seulement quand le MJ ouvre le
+choix (fiche, touche C). Le MJ note aussi les recettes spéciales gagnées en jeu.
+
 ### Don
 
 | Champ | Valeurs |
@@ -265,6 +283,8 @@ Recharger la page ne donne pas de relance. Le joueur garde toujours son
 | `languesAuChoix` | `3` : langues choisies à la création |
 | `renommeeHorsFaction` | `-3` : renommée de départ auprès de la faction de son peuple, joué hors de sa faction |
 | `paliersRenommee` | les 6 paliers de WoW (voir « Faction de renommée ») |
+| `metiersPrincipauxMax` | `2` : métiers principaux au plus |
+| `rangsMetier` | les 5 rangs (Apprenti +2 ... Maître +6) |
 
 ## Vérifications automatiques
 

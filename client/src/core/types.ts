@@ -179,6 +179,8 @@ export type Personnage = {
   origine?: OriginePersonnage | null;
   langues?: string[]; // langues connues (ids du referentiel)
   renommees?: { faction: string; score: number }[]; // renommee aupres des factions (le MJ la fait evoluer)
+  metiers?: { metier: string; recettes: string[] }[]; // metiers pratiques (recettes speciales notees par le MJ)
+  choixMetiers?: boolean; // le MJ a ouvert le choix des metiers
   sacPrive?: boolean; // fiche d'un autre joueur : le serveur n'envoie pas le contenu de son sac
   niveau: number;
   caracteristiques: Record<string, number>;
@@ -310,6 +312,19 @@ export type ModeleRessource = { id: string; nom: string; type: "jauge" | "compte
 
 export type MethodeCaracteristiques = "tableau-standard" | "achat-de-points" | "tirage-4d6";
 
+export type RangMetier = { id: string; nom: string; bonus: number; objets: string };
+export type Metier = {
+  id: string;
+  nom: string;
+  categorie: "recolte" | "production";
+  principal: boolean; // compte dans la limite de 2 (les secondaires sont libres)
+  prerequis: string;
+  test?: { caracteristique: Caracteristique; competence: string };
+  description: string;
+  icone?: string;
+  recettes: { rang: string; texte: string }[];
+};
+
 export type Langue = { id: string; nom: string; description: string; tables: string[]; rare: boolean; conseillee: boolean };
 export type PalierRenommee = { id: string; nom: string; min: number; couleur: string };
 export type FactionRenommee = {
@@ -329,6 +344,7 @@ export type Referentiel = {
   ressources: ModeleRessource[];
   langues: Langue[];
   renommees: FactionRenommee[];
+  metiers: Metier[];
   creation: {
     methodes: MethodeCaracteristiques[];
     tableauStandard: number[];
@@ -338,6 +354,8 @@ export type Referentiel = {
     languesAuChoix: number;
     renommeeHorsFaction: number;
     paliersRenommee: PalierRenommee[];
+    metiersPrincipauxMax: number;
+    rangsMetier: RangMetier[];
   };
 };
 

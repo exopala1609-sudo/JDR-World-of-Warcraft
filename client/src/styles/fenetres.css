@@ -420,3 +420,73 @@
   font-family: var(--police-lecture);
   font-size: 15px;
 }
+
+/* --- Metiers (fiche et ecran de creation) ----------------------------------------------- */
+.statistiques .metier__ligne {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  border: 0;
+  color: var(--encre);
+  font-family: var(--police-lecture);
+  font-size: 15px;
+}
+.metier__rang {
+  font-family: var(--police-chiffres);
+  font-size: 13px;
+  font-weight: bold;
+}
+.metier__recolter {
+  padding: 1px 8px;
+  font-size: 13px;
+}
+.metier__recette {
+  margin: 2px 0 6px;
+  font-family: var(--police-lecture);
+  font-size: 14px;
+  line-height: 1.3;
+}
+.metier__recette--objectif {
+  opacity: 0.55;
+}
+.metier__changer {
+  margin-top: 6px;
+  font-size: 13px;
+}
+.metiers-choix {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.metiers-choix__titre {
+  font-family: var(--police-lecture);
+  font-size: 14px;
+  opacity: 0.85;
+}
+.metiers-choix__liste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 3px;
+}
+.metier-choix {
+  padding: 2px 9px;
+  border: 1px solid var(--metal-sombre);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.45);
+  color: var(--texte-doux);
+  font-family: var(--police-lecture);
+  font-size: 14px;
+  cursor: pointer;
+}
+.metier-choix--choisi {
+  border-color: var(--or);
+  background: rgba(255, 209, 0, 0.15);
+  color: var(--or);
+}
+.metier-choix:disabled {
+  opacity: 0.4;
+  cursor: default;
+}

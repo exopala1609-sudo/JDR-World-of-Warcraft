@@ -29,6 +29,10 @@ export const EVENEMENTS = /** @type {const} */ ({
   PERSONNAGE_MODIFIER_PV: "personnage:modifierPv",
   PERSONNAGE_RENOMMEE: "personnage:renommee", // MJ : renommee aupres d'une faction (+/-, fixer, retirer)
   PERSONNAGE_LANGUE: "personnage:langue", // MJ : ajouter ou retirer une langue connue
+  PERSONNAGE_METIERS_OUVRIR: "personnage:metiersOuvrir", // MJ : ouvre (ou ferme) le choix des metiers a un joueur
+  PERSONNAGE_METIERS_CHOISIR: "personnage:metiersChoisir", // joueur (choix ouvert par le MJ) ou MJ : ses metiers
+  PERSONNAGE_RECETTE: "personnage:recette", // MJ : ajouter ou retirer une recette speciale
+  METIER_RECOLTER: "metier:recolter", // test de recolte d'un metier (fenetre de resolution)
 
   // Ressources (Mana, Rage, Eclats d'ame...)
   RESSOURCE_MODIFIER: "ressource:modifier", // depenser / gagner

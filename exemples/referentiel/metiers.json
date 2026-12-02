@@ -1,0 +1,145 @@
+// =============================================================================
+//  METIERS (chapitre 3 du livre). Comme dans WoW : 2 metiers principaux au plus,
+//  les secondaires (Cuisine, Peche, Archeologie) sont libres. Le rang suit le bonus de
+//  maitrise : Apprenti +2, Compagnon +3, Expert +4, Artisan +5, Maitre +6.
+//  "prerequis" : l'outil a maitriser (affiche ; le MJ juge). "test" : le jet de recolte.
+//  "recettes" : ce que chaque rang permet de fabriquer.
+//
+//  EXEMPLE : noms seulement ; regles et recettes du livre dans les fichiers prives du MJ.
+// =============================================================================
+{
+  "metiers": [
+    {
+      "id": "herboristerie",
+      "nom": "Herboristerie",
+      "categorie": "recolte",
+      "principal": true,
+      "prerequis": "Kit d'herboriste",
+      "description": "Cueillir herbes, fleurs et champignons.",
+      "test": {
+        "caracteristique": "sagesse",
+        "competence": "Survie"
+      }
+    },
+    {
+      "id": "minage",
+      "nom": "Minage",
+      "categorie": "recolte",
+      "principal": true,
+      "prerequis": "Outils de maçon",
+      "description": "Extraire minerais, pierres et gemmes.",
+      "test": {
+        "caracteristique": "sagesse",
+        "competence": "Survie"
+      }
+    },
+    {
+      "id": "depecage",
+      "nom": "Dépeçage",
+      "categorie": "recolte",
+      "principal": true,
+      "prerequis": "Outils de travailleur du cuir",
+      "description": "Récupérer cuirs et peaux sur les créatures.",
+      "test": {
+        "caracteristique": "sagesse",
+        "competence": "Survie"
+      }
+    },
+    {
+      "id": "peche",
+      "nom": "Pêche",
+      "categorie": "recolte",
+      "principal": false,
+      "prerequis": "Aucun",
+      "description": "Pêcher pour se nourrir, ou des poissons précis pour une recette.",
+      "test": {
+        "caracteristique": "sagesse",
+        "competence": "Survie"
+      }
+    },
+    {
+      "id": "archeologie",
+      "nom": "Archéologie",
+      "categorie": "recolte",
+      "principal": false,
+      "prerequis": "Maîtrise de l'Histoire",
+      "description": "Fouiller les ruines et reconstituer des reliques.",
+      "test": {
+        "caracteristique": "intelligence",
+        "competence": "Histoire"
+      }
+    },
+    {
+      "id": "alchimie",
+      "nom": "Alchimie",
+      "categorie": "production",
+      "principal": true,
+      "prerequis": "Matériel d'alchimiste ou kit d'herboriste",
+      "description": "Potions, poudres, huiles et parfums."
+    },
+    {
+      "id": "forge",
+      "nom": "Forge",
+      "categorie": "production",
+      "principal": true,
+      "prerequis": "Outils de forgeron ou de maçon",
+      "description": "Armes et armures de métal, objets de fer et de pierre."
+    },
+    {
+      "id": "cuisine",
+      "nom": "Cuisine",
+      "categorie": "production",
+      "principal": false,
+      "prerequis": "Matériel de brasseur ou ustensiles de cuisinier",
+      "description": "Rations et plats, parfois magiques."
+    },
+    {
+      "id": "enchantement",
+      "nom": "Enchantement",
+      "categorie": "production",
+      "principal": true,
+      "prerequis": "Outils de menuisier, de potier ou de sculpteur sur bois",
+      "description": "Armes de bois, baguettes, objets enchantés ; désenchanter."
+    },
+    {
+      "id": "ingenierie",
+      "nom": "Ingénierie",
+      "categorie": "production",
+      "principal": true,
+      "prerequis": "Outils de bricoleur",
+      "description": "Gadgets, armes à feu, engins et explosifs."
+    },
+    {
+      "id": "calligraphie",
+      "nom": "Calligraphie",
+      "categorie": "production",
+      "principal": true,
+      "prerequis": "Matériel de calligraphe, instruments de cartographe ou matériel de peintre",
+      "description": "Parchemins, encres, cartes et grimoires."
+    },
+    {
+      "id": "joaillerie",
+      "nom": "Joaillerie",
+      "categorie": "production",
+      "principal": true,
+      "prerequis": "Outils de souffleur de verre ou de joaillier",
+      "description": "Bijoux, anneaux, amulettes et gemmes taillées."
+    },
+    {
+      "id": "travail-du-cuir",
+      "nom": "Travail du cuir",
+      "categorie": "production",
+      "principal": true,
+      "prerequis": "Outils de cordonnier ou de travailleur du cuir",
+      "description": "Armures de cuir, sacs, bottes et carquois."
+    },
+    {
+      "id": "couture",
+      "nom": "Couture",
+      "categorie": "production",
+      "principal": true,
+      "prerequis": "Outils de tisserand",
+      "description": "Vêtements, capes, sacs et armures matelassées."
+    }
+  ]
+}

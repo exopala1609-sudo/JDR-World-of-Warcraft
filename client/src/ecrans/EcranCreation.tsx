@@ -30,6 +30,7 @@ import { jeu, useJeu } from "@/core/jeu";
 import { urlIcone } from "@/core/medias";
 import type { AnnonceTirage, Caracteristique, ChoixOption, Classe, Historique, MethodeCaracteristiques, Race, Referentiel, Table, TirageCreation } from "@/core/types";
 import { AnimationTirage } from "./AnimationTirage";
+import { ChoixMetiers } from "@/jeu/Metiers";
 import { avecInfobulle, CoucheInfobulle } from "@/ui/InfoBulle";
 
 type Base = Record<Caracteristique, number>;
@@ -141,6 +142,7 @@ function Creation({ referentiel }: { referentiel: Referentiel }) {
   // Langues (etape 3) : choisies dans la table de la faction ; celles qui ne sont
   // plus proposees (autre faction, autre peuple) sont retirees.
   const [langues, setLangues] = useState<string[]>([]);
+  const [metiers, setMetiers] = useState<string[]>([]); // facultatifs : 2 principaux au plus
   // Les conseillees (Commun, Orc) d'abord, puis par ordre alphabetique.
   const rangLangue = (id: string) => referentiel.langues.find((l) => l.id === id);
   const languesPossibles = (race ? (languesProposees({ race, choixOptions: options, idFaction }, referentiel) as string[]) : []).sort(
@@ -280,6 +282,7 @@ function Creation({ referentiel }: { referentiel: Referentiel }) {
       specialisation: classe.specialisations.length ? idSpecialisation : null,
       donSupplementaire: race.donOrigineSupplementaire ? donSupplementaire : null,
       langues,
+      metiers,
       ignorerLore: ignorerLore && loreAutorise,
     });
     // En cas de succes, le magasin bascule tout seul sur l'ecran de jeu.
@@ -588,6 +591,13 @@ function Creation({ referentiel }: { referentiel: Referentiel }) {
             {langues.length === nombreLangues && !langues.some((id) => referentiel.langues.find((l) => l.id === id)?.conseillee) && (
               <p className="creation__conseil">Conseil : le Commun ou l'Orc permet de parler avec la plupart des peuples de sa faction.</p>
             )}
+          </>
+        )}
+
+        {referentiel.metiers.length > 0 && (
+          <>
+            <h2 className="creation__titre titre-or">Metiers (facultatif)</h2>
+            <ChoixMetiers referentiel={referentiel} choisis={metiers} surChange={setMetiers} />
           </>
         )}
 

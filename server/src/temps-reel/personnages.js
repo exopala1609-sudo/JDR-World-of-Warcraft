@@ -14,7 +14,7 @@ import { caseLibreProche, placerPion } from "../regles/scene.js";
 import { changerLangue, changerRenommee } from "../regles/renommee.js";
 import { appliquerTirage, autoriserRelance, tirerCaracteristiques, totalTirage, valeursRetenues } from "../regles/tirage.js";
 import { normaliserPseudo } from "../auth/sessions.js";
-import { methodesDeLaTable } from "../../../shared/creation.js";
+import { methodesDeLaTable, verifierMetiers } from "../../../shared/creation.js";
 import { salleCreation, salleTable } from "./index.js";
 
 const idPersonnage = schemaId("p");
@@ -55,6 +55,9 @@ const Demandes = {
     })
     .refine((d) => d.score !== undefined || d.variation !== undefined, "Indique un score ou une variation."),
   langue: z.strictObject({ idPersonnage, langue: schemaIdReferentiel, connue: z.boolean() }),
+  metiersOuvrir: z.strictObject({ idPersonnage, ouvert: z.boolean() }),
+  metiersChoisir: z.strictObject({ idPersonnage, metiers: z.array(schemaIdReferentiel).max(20) }),
+  recette: z.strictObject({ idPersonnage, metier: schemaIdReferentiel, recette: z.string().trim().min(1).max(120), ajouter: z.boolean() }),
 };
 
 export function brancher(socket, ctx) {
@@ -227,6 +230,48 @@ export function brancher(socket, ctx) {
         { ...personnage, langues: changerLangue(personnage.langues, langue, connue) },
         { action: "langue", par: pseudo, langue: modele.nom, connue },
       ),
+    };
+  });
+
+  // --- Metiers (etape 4) ---------------------------------------------------------------
+
+  // Le MJ ouvre au joueur le choix de ses metiers (en changer, en prendre un).
+  ctx.guichet(socket, EVENEMENTS.PERSONNAGE_METIERS_OUVRIR, Demandes.metiersOuvrir, ({ idPersonnage, ouvert }) => {
+    ctx.exigerMJ(socket, "ouvrir le choix des metiers");
+    const personnage = ctx.exigerPersonnageVisible(socket, idPersonnage);
+    return {
+      personnage: ctx.publierPersonnage({ ...personnage, choixMetiers: ouvert }, { action: "metiers-ouverts", par: pseudo, ouvert }),
+    };
+  });
+
+  // Le joueur choisit ses metiers (seulement si le MJ a ouvert le choix) ; le MJ, toujours.
+  ctx.guichet(socket, EVENEMENTS.PERSONNAGE_METIERS_CHOISIR, Demandes.metiersChoisir, ({ idPersonnage, metiers }) => {
+    const personnage = ctx.exigerPersonnageModifiable(socket, idPersonnage);
+    if (!ctx.estMJ(socket) && !personnage.choixMetiers) throw new ErreurRegle("Pour changer de metier, demande au MJ d'ouvrir le choix.");
+    const tout = ctx.referentiel.lister();
+    const erreur = verifierMetiers(metiers, tout.metiers, ctx.referentiel.reglesCreation().metiersPrincipauxMax);
+    if (erreur) throw new ErreurRegle(erreur);
+    // Un metier garde ses recettes speciales ; un nouveau metier part de zero.
+    const suite = metiers.map((id) => personnage.metiers.find((m) => m.metier === id) ?? { metier: id, recettes: [] });
+    const noms = metiers.map((id) => tout.metiers.find((m) => m.id === id).nom);
+    return {
+      personnage: ctx.publierPersonnage({ ...personnage, metiers: suite, choixMetiers: false }, { action: "metiers", par: pseudo, metiers: noms }),
+    };
+  });
+
+  // Le MJ note une recette speciale (quete, tresor, renommee) ou la retire.
+  ctx.guichet(socket, EVENEMENTS.PERSONNAGE_RECETTE, Demandes.recette, ({ idPersonnage, metier, recette, ajouter }) => {
+    ctx.exigerMJ(socket, "noter une recette");
+    const personnage = ctx.exigerPersonnageVisible(socket, idPersonnage);
+    const pratique = personnage.metiers.find((m) => m.metier === metier);
+    if (!pratique) throw new ErreurRegle(`${personnage.nom} ne pratique pas ce metier.`);
+    if (ajouter && pratique.recettes.includes(recette)) throw new ErreurRegle("Recette deja connue.");
+    if (ajouter && pratique.recettes.length >= 40) throw new ErreurRegle("Trop de recettes pour ce metier.");
+    const recettes = ajouter ? [...pratique.recettes, recette] : pratique.recettes.filter((r) => r !== recette);
+    const metiers = personnage.metiers.map((m) => (m.metier === metier ? { ...m, recettes } : m));
+    const nomMetier = ctx.referentiel.obtenirMetier(metier)?.nom ?? metier;
+    return {
+      personnage: ctx.publierPersonnage({ ...personnage, metiers }, { action: "recette", par: pseudo, metier: nomMetier, recette, ajouter }),
     };
   });
 

@@ -8,7 +8,7 @@
 // Aucune race ni classe n'est ecrite ici : tout vient du REFERENTIEL (les
 // fichiers JSON du dossier referentiel/, modifiables au Bloc-notes).
 // Les fonctions "verifier..." renvoient un message d'erreur en francais, ou null.
-import { CARACTERISTIQUES, modificateur } from "./dnd5e.js";
+import { bonusDeMaitrise, CARACTERISTIQUES, modificateur } from "./dnd5e.js";
 
 export const NOMS_CARACTERISTIQUES = /** @type {const} */ ({
   force: "Force",
@@ -399,4 +399,27 @@ export function palierRenommee(score, paliers) {
   const suivant = paliers[index + 1] ?? null;
   const progression = suivant ? Math.max(0, Math.min(1, (score - palier.min) / (suivant.min - palier.min))) : 1;
   return { palier, suivant, progression };
+}
+
+// --- Metiers (etape 4) ---------------------------------------------------------------------
+
+/** Le rang d'un metier selon le niveau (bonus de maitrise) : Apprenti +2... Maitre +6. */
+export function rangMetier(niveau, rangs) {
+  const bonus = bonusDeMaitrise(niveau);
+  let rang = rangs[0];
+  for (const r of rangs) if (bonus >= r.bonus) rang = r;
+  return rang;
+}
+
+/**
+ * Les metiers choisis respectent-ils les regles ? (null = oui)
+ * Comme dans WoW : au plus "max" metiers principaux ; les secondaires sont libres.
+ */
+export function verifierMetiers(ids, metiers, max) {
+  if (new Set(ids).size !== ids.length) return "Un metier est choisi deux fois.";
+  const inconnu = ids.find((id) => !metiers.some((m) => m.id === id));
+  if (inconnu) return `Metier inconnu : ${inconnu}.`;
+  const principaux = ids.filter((id) => metiers.find((m) => m.id === id).principal).length;
+  if (principaux > max) return `${max} ${max > 1 ? "metiers principaux" : "metier principal"} au plus (les secondaires sont libres).`;
+  return null;
 }

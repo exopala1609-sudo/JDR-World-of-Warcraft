@@ -22,6 +22,7 @@ import {
   languesProposees,
   renommeesDeDepart,
   verifierLangues,
+  verifierMetiers,
 } from "../../../shared/creation.js";
 import { CARACTERISTIQUES, bonusDeMaitrise, modificateur } from "../../../shared/dnd5e.js";
 import { attaquesEquipees, IDS_EMPLACEMENTS, TAILLE_BARRE } from "../../../shared/equipement.js";
@@ -35,7 +36,7 @@ import { z } from "./zod.js";
 
 // Version du format des fiches. Si elle change, modeles/migrations.js sait
 // convertir les anciennes fiches : aucune sauvegarde n'est jamais perdue.
-export const VERSION_FICHE = 8;
+export const VERSION_FICHE = 9;
 export const SEXES = /** @type {const} */ (["masculin", "feminin"]);
 export const RANGS = /** @type {const} */ (["normal", "elite", "rare", "boss"]);
 
@@ -187,6 +188,14 @@ export const SchemaPersonnage = z
       .array(SchemaRenommeePersonnage)
       .max(60)
       .refine((r) => new Set(r.map((x) => x.faction)).size === r.length, "Une faction de renommee apparait deux fois."),
+    // Metiers (etape 4) : le rang suit le niveau ; "recettes" = recettes speciales
+    // obtenues en jeu (quete, tresor, renommee), notees par le MJ.
+    metiers: z
+      .array(z.strictObject({ metier: schemaIdReferentiel, recettes: z.array(z.string().trim().min(1).max(120)).max(40) }))
+      .max(20)
+      .refine((m) => new Set(m.map((x) => x.metier)).size === m.length, "Un metier apparait deux fois."),
+    // true : le MJ a ouvert le choix des metiers a ce joueur (changer, en prendre un).
+    choixMetiers: z.boolean(),
     creeLe: z.iso.datetime(),
     modifieLe: z.iso.datetime(),
   })
@@ -217,6 +226,7 @@ export const SchemaCreationGuidee = z.strictObject({
   specialisation: schemaIdReferentiel.nullable().default(null),
   donSupplementaire: schemaIdReferentiel.nullable().default(null), // Humain : un don d'origine en plus
   langues: z.array(schemaIdReferentiel).max(10).default([]), // langues choisies dans la table de sa faction
+  metiers: z.array(schemaIdReferentiel).max(20).default([]), // facultatif : 2 principaux au plus
   ignorerLore: z.boolean().default(false), // possible seulement si le MJ l'autorise a cette table
 });
 
@@ -267,6 +277,7 @@ function ficheNeuve({
   origine = null,
   langues = [],
   renommees = [],
+  metiers = [],
 }) {
   const maintenant = new Date().toISOString();
   return SchemaPersonnage.parse({
@@ -297,6 +308,8 @@ function ficheNeuve({
     origine,
     langues,
     renommees,
+    metiers: metiers.map((metier) => ({ metier, recettes: [] })),
+    choixMetiers: false,
     creeLe: maintenant,
     modifieLe: maintenant,
   });
@@ -352,6 +365,10 @@ export function fabriquerPersonnageGuide(
   const erreurLangues = verifierLangues(choix.langues, languesProposees(contexteOrigine, tout), regles.languesAuChoix);
   if (erreurLangues) throw new ErreurRegle(erreurLangues);
 
+  // Metiers (facultatifs) : 2 principaux au plus, comme dans WoW.
+  const erreurMetiers = verifierMetiers(choix.metiers, tout.metiers, regles.metiersPrincipauxMax);
+  if (erreurMetiers) throw new ErreurRegle(erreurMetiers);
+
   // Dons : celui de l'historique, plus un don d'origine au choix pour un Humain.
   const dons = historique ? [historique.donOrigine] : [];
   if (race.donOrigineSupplementaire) {
@@ -396,6 +413,7 @@ export function fabriquerPersonnageGuide(
     },
     langues: choix.langues,
     renommees: renommeesDeDepart(contexteOrigine, tout),
+    metiers: choix.metiers,
   });
 }
 

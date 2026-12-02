@@ -138,6 +138,23 @@ export function jetTest(fiche, genre, caracteristique, classe, avantage = "norma
 }
 
 /**
+ * Test de recolte d'un metier (chapitre 3) : Sagesse (Survie), ou Intelligence
+ * (Histoire) pour l'Archeologie, + le bonus de maitrise (le rang du metier).
+ * Le MJ annonce le DD selon le niveau de la region.
+ */
+export function jetRecolte(fiche, metier, avantage = "normal", lancer = lancerDes) {
+  const { caracteristique, competence } = metier.test;
+  const nomCarac = NOMS_CARACTERISTIQUES[caracteristique];
+  const modificateurs = [modif(nomCarac, modificateur(fiche.caracteristiques[caracteristique])), modif(metier.nom, bonusDeMaitrise(fiche.niveau))];
+  const ligne = ligneD20(`Test ${de(nomCarac)} (${competence})`, modificateurs, lancer, avantage);
+  return {
+    action: { genre: "test", nom: `${metier.nom} : recolte`, icone: metier.icone ?? null, rarete: null, detail: `${nomCarac} (${competence})` },
+    lignes: [ligne],
+    note: ligne.critique ? "20 naturel !" : null,
+  };
+}
+
+/**
  * Attaque d'un monstre (bestiaire) : d20 + son bonus au toucher, puis ses
  * degats (la formule du bestiaire inclut deja son bonus, ex. "1d6+2").
  * 20 naturel : des de degats doubles ; 1 naturel : rate.

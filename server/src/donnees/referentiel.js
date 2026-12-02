@@ -20,6 +20,7 @@ import {
   SchemaFactionRenommee,
   SchemaHistorique,
   SchemaLangue,
+  SchemaMetier,
   SchemaModeleRessource,
   SchemaRace,
   SchemaReglesCreation,
@@ -35,6 +36,7 @@ const LISTES = {
   ressources: SchemaModeleRessource,
   langues: SchemaLangue,
   renommees: SchemaFactionRenommee,
+  metiers: SchemaMetier,
 };
 const SECTIONS = [...Object.keys(LISTES), "creation"];
 
@@ -67,7 +69,7 @@ export function resumerReferentiel(rapport) {
   const creation = rapport.creationPersonnalisee ? "" : " - regles de creation officielles par defaut";
   return (
     `${rapport.factions} faction(s), ${rapport.races} race(s), ${rapport.classes} classe(s), ` +
-    `${rapport.historiques ?? 0} historique(s), ${rapport.dons ?? 0} don(s), ${rapport.langues ?? 0} langue(s), ${rapport.renommees ?? 0} faction(s) de renommee, ${rapport.ressources} ressource(s)${creation}`
+    `${rapport.historiques ?? 0} historique(s), ${rapport.dons ?? 0} don(s), ${rapport.langues ?? 0} langue(s), ${rapport.renommees ?? 0} faction(s) de renommee, ${rapport.metiers ?? 0} metier(s), ${rapport.ressources} ressource(s)${creation}`
   );
 }
 
@@ -84,6 +86,7 @@ export function creerReferentiel(dossier) {
       ressources: new Map(),
       langues: new Map(),
       renommees: new Map(),
+      metiers: new Map(),
       creation: REGLES_CREATION_PAR_DEFAUT,
     };
   }
@@ -267,6 +270,16 @@ export function creerReferentiel(dossier) {
       if (classe.renommee === null) delete classe.renommee;
     }
 
+    // Metiers : les recettes citent des rangs connus.
+    const rangs = new Set(nouveau.creation.rangsMetier.map((r) => r.id));
+    for (const metier of nouveau.metiers.values()) {
+      const inconnus = metier.recettes.filter((r) => !rangs.has(r.rang));
+      if (inconnus.length) {
+        signaler(origine.get(`metiers:${metier.id}`), `metiers (${metier.id})`, `Rang inconnu : ${inconnus.map((r) => r.rang).join(", ")} (ignore).`);
+        metier.recettes = metier.recettes.filter((r) => rangs.has(r.rang));
+      }
+    }
+
     for (const section of ["factions", "races", "classes"]) {
       if (!nouveau[section].size) signaler(null, section, "Aucune entree valide : la creation de personnage est impossible.");
     }
@@ -282,6 +295,7 @@ export function creerReferentiel(dossier) {
       ressources: nouveau.ressources.size,
       langues: nouveau.langues.size,
       renommees: nouveau.renommees.size,
+      metiers: nouveau.metiers.size,
       creationPersonnalisee: fichierCreation !== null,
       erreurs,
     };
@@ -312,6 +326,7 @@ export function creerReferentiel(dossier) {
       ressources: [...contenu.ressources.values()],
       langues: [...contenu.langues.values()],
       renommees: [...contenu.renommees.values()],
+      metiers: [...contenu.metiers.values()],
       creation: contenu.creation,
     }),
 
@@ -323,6 +338,7 @@ export function creerReferentiel(dossier) {
     obtenirDon: (id) => contenu.dons.get(id) ?? null,
     obtenirLangue: (id) => contenu.langues.get(id) ?? null,
     obtenirRenommee: (id) => contenu.renommees.get(id) ?? null,
+    obtenirMetier: (id) => contenu.metiers.get(id) ?? null,
     reglesCreation: () => contenu.creation,
 
     /** Cette race peut-elle prendre cette classe ? (les deux doivent exister) */

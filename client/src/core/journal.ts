@@ -49,6 +49,12 @@ export function decrireCause(p: Personnage, cause: any): string {
       const ecart = cause.avant === null ? "" : ` (${cause.apres >= cause.avant ? "+" : ""}${cause.apres - cause.avant})`;
       return `Renommee de ${p.nom} (${cause.faction}) : ${cause.apres}${ecart}.`;
     }
+    case "metiers":
+      return cause.metiers.length ? `${p.nom} pratique : ${cause.metiers.join(", ")}.` : `${p.nom} n'a plus de metier.`;
+    case "metiers-ouverts":
+      return cause.ouvert ? `${p.nom} peut choisir ses metiers (fiche du personnage, touche C).` : `Le choix des metiers de ${p.nom} est referme.`;
+    case "recette":
+      return cause.ajouter ? `${p.nom} apprend une recette (${cause.metier}) : ${cause.recette}.` : `Recette retiree (${cause.metier}) : ${cause.recette}.`;
     case "langue":
       return cause.connue ? `${p.nom} parle desormais : ${cause.langue}.` : `${p.nom} ne parle plus : ${cause.langue}.`;
     default:

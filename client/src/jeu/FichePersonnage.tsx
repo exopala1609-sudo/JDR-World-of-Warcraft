@@ -11,6 +11,7 @@ import { InfobulleObjet } from "@/jeu/Sacs";
 import { Fenetre } from "@/ui/Fenetre";
 import { preparerGlisser, useCible } from "@/ui/glisser";
 import { Langues, Reputation } from "./Reputation";
+import { Metiers } from "./Metiers";
 import { avecInfobulle } from "@/ui/InfoBulle";
 
 // Les emplacements d'equipement, disposes comme dans WoW (identifiants de shared/equipement.js).
@@ -295,6 +296,7 @@ export function FichePersonnage({ position }: { position: { x: number; y: number
               </div>
             ))}
           </details>
+          <Metiers p={p} modifiable={modifiable} />
           <Reputation p={p} />
           <Langues p={p} />
           <details>

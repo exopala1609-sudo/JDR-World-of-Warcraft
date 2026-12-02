@@ -420,6 +420,36 @@ test("renommee et langues : seul le MJ les change, le joueur voit sa fiche a jou
   assert.equal((await demander(mj, EVENEMENTS.PERSONNAGE_LANGUE, { idPersonnage: id, langue: "kalimag", connue: false })).ok, true);
 });
 
+test("metiers : le joueur ne change de metier que si le MJ ouvre le choix ; le MJ note les recettes", async () => {
+  const id = perso.Garrosh.id;
+  const choisir = (s, metiers) => demander(s, EVENEMENTS.PERSONNAGE_METIERS_CHOISIR, { idPersonnage: id, metiers });
+  assert.match((await choisir(thrall, ["minage", "forge"])).erreur, /demande au MJ/);
+  assert.equal((await demander(thrall, EVENEMENTS.PERSONNAGE_METIERS_OUVRIR, { idPersonnage: id, ouvert: true })).ok, false);
+  const ouvert = await demander(mj, EVENEMENTS.PERSONNAGE_METIERS_OUVRIR, { idPersonnage: id, ouvert: true });
+  assert.equal(ouvert.personnage.choixMetiers, true);
+  assert.match((await choisir(thrall, ["minage", "forge", "couture"])).erreur, /principaux au plus/);
+  const choisi = await choisir(thrall, ["minage", "forge", "cuisine"]);
+  assert.deepEqual(choisi.personnage.metiers.map((m) => m.metier), ["minage", "forge", "cuisine"]);
+  assert.equal(choisi.personnage.choixMetiers, false); // le choix se referme
+  assert.match((await choisir(thrall, ["minage"])).erreur, /demande au MJ/);
+
+  // Recette speciale : le MJ seul ; elle reste si le metier est garde.
+  const recette = { idPersonnage: id, metier: "forge", recette: "Lame runique de Forgefer", ajouter: true };
+  assert.equal((await demander(thrall, EVENEMENTS.PERSONNAGE_RECETTE, recette)).ok, false);
+  assert.deepEqual((await demander(mj, EVENEMENTS.PERSONNAGE_RECETTE, recette)).personnage.metiers[1].recettes, ["Lame runique de Forgefer"]);
+  assert.match((await demander(mj, EVENEMENTS.PERSONNAGE_RECETTE, { ...recette, metier: "couture" })).erreur, /ne pratique pas/);
+  assert.deepEqual((await choisir(mj, ["forge", "minage"])).personnage.metiers[0].recettes, ["Lame runique de Forgefer"]);
+
+  // Recolte : fenetre de resolution, comme un test ; seulement pour un metier pratique, de recolte.
+  const recolte = await demander(thrall, EVENEMENTS.METIER_RECOLTER, { idPersonnage: id, metier: "minage" });
+  assert.equal(recolte.ok, true);
+  assert.match(recolte.jet.action.nom, /Minage/);
+  await demander(thrall, EVENEMENTS.JET_VALIDER, { idJet: recolte.jet.id });
+  assert.match((await demander(thrall, EVENEMENTS.METIER_RECOLTER, { idPersonnage: id, metier: "forge" })).erreur, /pas de test de recolte/);
+  assert.match((await demander(thrall, EVENEMENTS.METIER_RECOLTER, { idPersonnage: id, metier: "herboristerie" })).erreur, /ne pratique pas/);
+  await choisir(mj, []);
+});
+
 test("l'ecran de creation est reserve aux joueurs", async () => {
   const r = await demander(mj, EVENEMENTS.CREATION_VALIDER, { donnees: {} });
   assert.deepEqual(r, { ok: false, erreur: "Le MJ cree ses personnages depuis les outils du MJ." });

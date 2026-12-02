@@ -757,3 +757,24 @@ Réalisé :
 - tests : 208, tous verts ; essai réel dans le navigateur.
 
 Pas encore automatisé (à la main par le MJ) : la hausse de la faction de départ quand une autre sous-faction de son camp atteint un palier ; les avantages Alliance/Horde (Honoré, Révéré, Ambassadeur).
+
+---
+
+# Suivi — création de personnage, étape 4 : métiers (2 décembre 2026)
+
+Source : chapitre 3 du livre (« Professions and Crafting »). Choix validés par l'utilisateur :
+- comme dans WoW : 2 métiers principaux au plus, métiers secondaires libres (Cuisine, Pêche, Archéologie) ;
+- prérequis d'outil affiché, pas bloqué (le MJ juge) ;
+- rangs du livre, automatiques selon le bonus de maîtrise : Apprenti +2, Compagnon +3, Expert +4, Artisan +5, Maître +6 ;
+- bouton « Récolter » : Sagesse (Survie), ou Intelligence (Histoire) pour l'Archéologie, + bonus de maîtrise, dans la fenêtre de jet de la table ; le MJ annonce le DD ;
+- recettes : celles des rangs atteints, puis celles du rang suivant en grisé (objectif) ; le MJ note les recettes spéciales ;
+- choix à la création ; ensuite le MJ ouvre le choix au joueur (changer de métier, en prendre un).
+
+Réalisé :
+- référentiel : section `metiers` (14 métiers ; règles et recettes par rang traduites dans les fichiers privés, noms seulement dans les exemples publics), `rangsMetier` et `metiersPrincipauxMax` dans `creation` ;
+- fiche version 9 : `metiers` (avec recettes spéciales) et `choixMetiers`, migration des anciennes fiches ;
+- serveur : choix vérifié à la création, choix ouvert/fermé par le MJ, recettes spéciales (MJ), jet de récolte ;
+- interface : section « Métiers » de l'écran de création et de la fiche ;
+- tests : 213, tous verts ; essai réel dans le navigateur.
+
+Pas automatisé : la quantité et la valeur des ressources récoltées, la fabrication elle-même (coût, durée) : le MJ les gère avec le livre.

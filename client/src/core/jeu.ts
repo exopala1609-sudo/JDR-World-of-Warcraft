@@ -213,6 +213,15 @@ class Jeu {
     return r;
   }
 
+  /** Test de recolte d'un metier (Herboristerie, Minage...) : meme fenetre que les tests. */
+  async recolter(idPersonnage: string, metier: string) {
+    if (this.etat.jet) return { ok: false, erreur: "Valide d'abord le jet en cours." };
+    const r = await this.demander(EVENEMENTS.METIER_RECOLTER, { idPersonnage, metier });
+    if (r.ok) this.modifier({ jet: r.jet as Jet });
+    else this.journaliser(r.erreur ?? "Refus du serveur.", "erreur");
+    return r;
+  }
+
   /**
    * Des libres. fenetre = true (lanceur de des) : fenetre de resolution animee,
    * resultat annonce a "Valider" ; sinon (/jet) : resultat direct dans la discussion.

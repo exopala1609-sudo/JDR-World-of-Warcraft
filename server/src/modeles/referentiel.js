@@ -314,6 +314,45 @@ export const SchemaFactionRenommee = z.strictObject({
   source: z.string().trim().max(120).optional(),
 });
 
+// --- Metiers (chapitre 3 du livre) ------------------------------------------------------
+
+// Les rangs d'un metier suivent le bonus de maitrise (donc le niveau) : Apprenti
+// (+2), Compagnon (+3), Expert (+4), Artisan (+5), Maitre (+6).
+export const SchemaRangMetier = z.strictObject({
+  id: schemaIdReferentiel,
+  nom: schemaNom,
+  bonus: entier(2, 6),
+  objets: z.string().trim().max(80).default(""), // ex. "objets magiques communs"
+});
+
+export const RANGS_METIER_PAR_DEFAUT = [
+  { id: "apprenti", nom: "Apprenti", bonus: 2, objets: "objets magiques communs" },
+  { id: "compagnon", nom: "Compagnon", bonus: 3, objets: "objets magiques peu communs" },
+  { id: "expert", nom: "Expert", bonus: 4, objets: "objets magiques rares" },
+  { id: "artisan", nom: "Artisan", bonus: 5, objets: "objets magiques très rares" },
+  { id: "maitre", nom: "Maître", bonus: 6, objets: "objets magiques légendaires" },
+];
+
+// Un metier : de recolte (Herboristerie, Minage...) ou de production (Alchimie,
+// Forge...). "principal" : compte dans la limite de 2 (comme dans WoW) ; les
+// metiers secondaires (Cuisine, Peche, Archeologie) sont libres. "test" : le jet
+// de recolte. "recettes" : ce que chaque rang permet de fabriquer.
+export const SchemaMetier = z.strictObject({
+  id: schemaIdReferentiel,
+  nom: schemaNom,
+  categorie: z.enum(["recolte", "production"], 'Categorie : "recolte" ou "production".'),
+  principal: z.boolean().default(true),
+  prerequis: z.string().trim().max(200).default(""), // affiche, pas bloque : le MJ juge
+  test: z.strictObject({ caracteristique: schemaCaracteristique, competence: schemaNom }).optional(),
+  description: texte(3000),
+  icone: schemaIcone.optional(),
+  recettes: z
+    .array(z.strictObject({ rang: schemaIdReferentiel, texte: texte(3000) }))
+    .max(10)
+    .default([]),
+  source: z.string().trim().max(120).optional(),
+});
+
 // --- Regles de creation (caracteristiques) -------------------------------------------
 
 // "tirage-4d6" : six fois 4d6, on garde les 3 meilleurs (le serveur lance).
@@ -346,6 +385,13 @@ export const SchemaReglesCreation = z.strictObject({
   // Renommee de depart d'un personnage joue HORS de sa faction (lore libre) aupres
   // de la faction de son peuple : -3 = Hostile.
   renommeeHorsFaction: entier(-50, 0).default(-3),
+  // Metiers principaux au plus (les secondaires sont libres), et leurs rangs.
+  metiersPrincipauxMax: entier(0, 10).default(2),
+  rangsMetier: z
+    .array(SchemaRangMetier)
+    .min(1)
+    .refine((r) => r.every((x, i) => i === 0 || x.bonus > r[i - 1].bonus), "Les rangs vont du plus bas au plus haut (bonus croissants).")
+    .default(RANGS_METIER_PAR_DEFAUT),
   paliersRenommee: z
     .array(SchemaPalierRenommee)
     .min(2)

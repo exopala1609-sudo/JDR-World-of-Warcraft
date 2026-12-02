@@ -84,6 +84,8 @@ const ETAPES = {
   // Version 7 -> 8 (etape 3) : langues connues et renommee. Les fiches d'avant
   // n'en ont pas : le MJ les ajoute en jeu s'il le souhaite.
   7: (fiche) => ({ ...fiche, versionSchema: 8, langues: fiche.langues ?? [], renommees: fiche.renommees ?? [] }),
+  // Version 8 -> 9 (etape 4) : metiers. Aucun pour les fiches d'avant.
+  8: (fiche) => ({ ...fiche, versionSchema: 9, metiers: fiche.metiers ?? [], choixMetiers: fiche.choixMetiers ?? false }),
 };
 
 /**

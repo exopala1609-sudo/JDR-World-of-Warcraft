@@ -15,13 +15,14 @@ import { CARACTERISTIQUES } from "../../../shared/dnd5e.js";
 import { ETATS_DE_BASE } from "../../../shared/etats.js";
 import { emplacementsDuPersonnage, sortDebloque } from "../../../shared/magie.js";
 import { nouvelId, schemaId } from "../modeles/identifiants.js";
+import { schemaIdReferentiel } from "../modeles/referentiel.js";
 import { z } from "../modeles/zod.js";
 import { cibleDuJet, effetSurLaCible, idCible } from "../regles/cible.js";
 import { depenserEmplacement } from "../regles/emplacements.js";
 import { ErreurRegle } from "../regles/erreurs.js";
 import { poserEtat } from "../regles/etats.js";
 import { modifierRessource } from "../regles/ressources.js";
-import { jetAttaqueMonstre, jetSort, jetTest } from "../regles/resolution.js";
+import { jetAttaqueMonstre, jetRecolte, jetSort, jetTest } from "../regles/resolution.js";
 import { salleMJ, salleTable } from "./index.js";
 
 const avantage = z.enum(["normal", "avantage", "desavantage"]).default("normal");
@@ -39,6 +40,11 @@ const Demandes = {
     idPersonnage: schemaId("p"),
     genre: z.enum(["caracteristique", "sauvegarde"]),
     caracteristique: z.enum(CARACTERISTIQUES),
+    avantage: z.enum(["normal", "avantage", "desavantage"]).default("normal"),
+  }),
+  recolte: z.strictObject({
+    idPersonnage: schemaId("p"),
+    metier: schemaIdReferentiel,
     avantage: z.enum(["normal", "avantage", "desavantage"]).default("normal"),
   }),
 };
@@ -156,6 +162,15 @@ export function brancher(socket, ctx) {
     const classe = ctx.referentiel.obtenirClasse(personnage.classe);
     const jet = proposerJet(ctx, socket, personnage, { ...jetTest(personnage, genre, caracteristique, classe, avantage), cout: null });
     return { jet };
+  });
+
+  // Test de recolte d'un metier (Herboristerie, Minage...) : la table voit les des.
+  ctx.guichet(socket, EVENEMENTS.METIER_RECOLTER, Demandes.recolte, ({ idPersonnage, metier, avantage }) => {
+    const personnage = ctx.exigerPersonnageModifiable(socket, idPersonnage);
+    const modele = ctx.referentiel.obtenirMetier(metier);
+    if (!modele?.test) throw new ErreurRegle("Ce metier n'a pas de test de recolte.");
+    if (!personnage.metiers.some((m) => m.metier === metier)) throw new ErreurRegle(`${personnage.nom} ne pratique pas ce metier.`);
+    return { jet: proposerJet(ctx, socket, personnage, { ...jetRecolte(personnage, modele, avantage), cout: null }) };
   });
 
   // Attaque d'un monstre du bestiaire (menu du MJ, ou barre d'actions du monstre).
