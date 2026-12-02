@@ -7,7 +7,7 @@ import { referentielExemple } from "./aides.js";
 const ref = referentielExemple().lister();
 
 test("images attendues : emblemes, icones de peuple et de classe, portraits par apparence", () => {
-  const lignes = imagesAttendues(ref, { icones: new Set(["race-orc", "classe-guerrier"]), portraits: new Set(["orc-1", "humain"]) });
+  const lignes = imagesAttendues(ref, { icones: ["race-orc.png", "ClassIcon_Warrior.jpg"], portraits: ["orc-1.png", "humain.jpg"] });
   const ligne = (fichier) => lignes.find((l) => l.fichier === fichier);
   assert.equal(ligne("faction-horde.png").present, false);
   assert.equal(ligne("race-orc.png").present, true);
@@ -21,8 +21,8 @@ test("images attendues : emblemes, icones de peuple et de classe, portraits par 
 });
 
 test("images attendues : le texte a imprimer distingue presentes, manquantes et facultatives", () => {
-  const texte = texteImagesAttendues(imagesAttendues(ref, { icones: new Set(["race-orc"]), portraits: new Set() }));
-  assert.match(texte, /\[ OK \]\s+race-orc\.png/);
+  const texte = texteImagesAttendues(imagesAttendues(ref, { icones: ["race_orc_male.jpg"], portraits: [] }));
+  assert.match(texte, /\[ OK \]\s+race-orc\.png.*trouve : race_orc_male\.jpg/);
   assert.match(texte, /\[ -- \]\s+race-nain\.png/);
   assert.match(texte, /\[ facultatif \]\s+race-haut-elfe\.png/);
   assert.match(texte, /=== Dossier portraits/);

@@ -6,7 +6,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chargerConfig } from "../server/src/config.js";
 import { creerReferentiel } from "../server/src/donnees/referentiel.js";
-import { imagesAttendues, nomsDesImages, texteImagesAttendues } from "../server/src/images-attendues.js";
+import { fichiersImages, imagesAttendues, texteImagesAttendues } from "../server/src/images-attendues.js";
 
 const config = chargerConfig();
 if (config.problemes.length) {
@@ -16,8 +16,8 @@ if (config.problemes.length) {
 const referentiel = creerReferentiel(config.dossiers.referentiel);
 referentiel.charger();
 const lignes = imagesAttendues(referentiel.lister(), {
-  icones: nomsDesImages(config.dossiers.icones),
-  portraits: nomsDesImages(config.dossiers.portraits, 0),
+  icones: fichiersImages(config.dossiers.icones),
+  portraits: fichiersImages(config.dossiers.portraits),
 });
 const texte = texteImagesAttendues(lignes);
 const fichier = join(config.racineAssets, "images-attendues.txt");

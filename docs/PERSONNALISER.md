@@ -236,6 +236,30 @@ Sans image : l'image de WoW si elle est dans `interface\`, sinon une
 (classes, factions). Ces deux images sont dessinees pour le projet
 (`client/public/defaut/`), libres de droits.
 
+### Les noms sont souples
+
+La table reconnait une image **par les mots de son nom**, en francais ou en
+anglais (les noms de WoW), majuscules, tirets, soulignes et espaces
+indifferents. Tous ces noms conviennent pour l'icone du Nain :
+
+`race-nain.png`, `race_dwarf_male.jpg`, `Race-Nain-Femme.png`, `nain.webp`,
+`Achievement_Character_Dwarf_Female.png`
+
+- **Le sexe** est compris (`male`, `female`, `homme`, `femme`, `masculin`,
+  `feminin`) : l'ecran de creation montre l'icone et les portraits du sexe
+  choisi, puis ceux sans sexe. Une icone de l'autre sexe sert en dernier
+  recours ; un portrait de l'autre sexe, jamais.
+- **Une lignee** : `race_bloodelf_female.jpg`, `race_darkirondwarf_male.jpg`,
+  `elfe-de-sang-1.png`... (sinon l'icone du peuple).
+- **Une classe** : son identifiant (`classe-roublard`), son nom affiche
+  (`classe-voleur`) ou son nom anglais (`ClassIcon_Rogue`, `classe-rogue`).
+- **Les portraits** : `nain-1.png`, `nain-femme-2.png`, `Dwarf_Male_3.jpg`...
+- Les mots de rangement (`race`, `classe`, `icon`, `achievement`,
+  `character`...) et les numeros sont ignores.
+
+Les icones de peuple, de classe et de faction se posent **directement** dans
+`icones\` (pas dans un sous-dossier).
+
 ### La liste des images a deposer
 
 Pour savoir exactement quels fichiers la table cherche avec TON referentiel,

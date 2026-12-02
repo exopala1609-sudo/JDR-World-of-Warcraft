@@ -5,29 +5,21 @@
 //
 // Rappel : l'extension est libre (.png, .webp, .jpg, .gif, .svg) et les
 // majuscules ne comptent pas.
-import { existsSync, readdirSync } from "node:fs";
-import { basename, extname, join } from "node:path";
+import { readdirSync } from "node:fs";
+import { extname } from "node:path";
+import { imagesPour, nomsDeClasse, nomsDeRace, portraitsDeRace } from "../../shared/noms-images.js";
 
 const EXTENSIONS = [".png", ".webp", ".jpg", ".jpeg", ".gif", ".svg"];
 
-/** Les noms (sans extension, en minuscules) des images d'un dossier et de ses sous-dossiers. */
-export function nomsDesImages(dossier, profondeur = 4) {
-  const noms = new Set();
-  const parcourir = (chemin, niveau) => {
-    let entrees = [];
-    try {
-      entrees = readdirSync(chemin, { withFileTypes: true });
-    } catch {
-      return;
-    }
-    for (const e of entrees) {
-      if (e.name.startsWith(".")) continue;
-      if (e.isDirectory() && niveau < profondeur) parcourir(join(chemin, e.name), niveau + 1);
-      else if (e.isFile() && EXTENSIONS.includes(extname(e.name).toLowerCase())) noms.add(basename(e.name, extname(e.name)).toLowerCase());
-    }
-  };
-  if (dossier && existsSync(dossier)) parcourir(dossier, 0);
-  return noms;
+/** Les images posees directement dans un dossier (noms complets, ex. "race_dwarf_male.jpg"). */
+export function fichiersImages(dossier) {
+  try {
+    return readdirSync(dossier, { withFileTypes: true })
+      .filter((e) => e.isFile() && !e.name.startsWith(".") && EXTENSIONS.includes(extname(e.name).toLowerCase()))
+      .map((e) => e.name);
+  } catch {
+    return [];
+  }
 }
 
 /** Les apparences d'un peuple : la sienne, puis celles de ses choix (elfe-de-sang, nain-sombrefer...). */
@@ -42,26 +34,33 @@ function apparences(race) {
 }
 
 /**
- * Les images attendues : [{ dossier, fichier, pour, obligatoire, present }].
- * "obligatoire" = faux pour une image facultative (icone d'une lignee : a
- * defaut, l'icone du peuple sert). "icones" et "portraits" : les noms presents.
+ * Les images attendues : [{ dossier, fichier, pour, obligatoire, present, trouve }].
+ * "icones" et "portraits" : les noms des fichiers presents. Un fichier est
+ * reconnu par les mots de son nom (francais ou anglais, sexe compris) : voir
+ * shared/noms-images.js. "trouve" = le fichier reconnu.
  */
 export function imagesAttendues(referentiel, { icones, portraits }) {
   const lignes = [];
-  const icone = (nom, pour, obligatoire = true) =>
-    lignes.push({ dossier: "icones", fichier: `${nom}.png`, pour, obligatoire, present: icones.has(nom.toLowerCase()) });
+  const ligne = (dossier, fichier, pour, trouve, obligatoire = true) =>
+    lignes.push({ dossier, fichier, pour, obligatoire, present: Boolean(trouve), trouve: trouve ?? null });
 
-  for (const f of referentiel.factions) icone(f.embleme ?? `faction-${f.id}`, `Faction : ${f.nom}`);
-  for (const r of referentiel.races) {
-    icone(r.icone ?? `race-${r.id}`, `Peuple : ${r.nom}`);
-    for (const a of apparences(r).slice(1)) icone(`race-${a.id}`, `${a.nom} (sinon l'icone du peuple)`, false);
+  for (const f of referentiel.factions) {
+    const nom = f.embleme ?? `faction-${f.id}`;
+    ligne("icones", `${nom}.png`, `Faction : ${f.nom}`, imagesPour(icones, [nom, f.id, f.nom])[0]);
   }
-  for (const c of referentiel.classes) icone(c.icone ?? `classe-${c.id}`, `Classe : ${c.nom}`);
+  for (const r of referentiel.races) {
+    ligne("icones", `${r.icone ?? `race-${r.id}`}.png`, `Peuple : ${r.nom}`, imagesPour(icones, [r.icone, ...nomsDeRace(r.id, r)])[0]);
+    for (const a of apparences(r).slice(1)) {
+      ligne("icones", `race-${a.id}.png`, `${a.nom} (sinon l'icone du peuple)`, imagesPour(icones, nomsDeRace(a.id, null))[0], false);
+    }
+  }
+  for (const c of referentiel.classes) {
+    ligne("icones", `${c.icone ?? `classe-${c.id}`}.png`, `Classe : ${c.nom}`, imagesPour(icones, [c.icone, ...nomsDeClasse(c)])[0]);
+  }
   for (const r of referentiel.races) {
     for (const a of apparences(r)) {
-      // Portraits proposes a la creation : "<apparence>-1.png", "<apparence>-2.png"...
-      const present = [...portraits].some((n) => n === a.id || n.startsWith(`${a.id}-`));
-      lignes.push({ dossier: "portraits", fichier: `${a.id}-1.png, ${a.id}-2.png...`, pour: `Portraits : ${a.nom}`, obligatoire: a.id === r.id, present });
+      // Portraits proposes a la creation : "<apparence>-1.png", "<apparence>-femme-2.png"...
+      ligne("portraits", `${a.id}-1.png, ${a.id}-2.png...`, `Portraits : ${a.nom}`, portraitsDeRace(portraits, a.id, r)[0], a.id === r.id);
     }
   }
   return lignes;
@@ -74,6 +73,8 @@ export function texteImagesAttendues(lignes, quand = new Date()) {
     "IMAGES ATTENDUES PAR LA TABLE (ecran de creation, cadres, fiches)",
     `Liste faite le ${quand.toLocaleDateString("fr-FR")} : ${lignes.length - manquantes.length} presente(s), ${manquantes.length} manquante(s).`,
     "",
+    "Le nom propose n'est qu'un exemple : la table reconnait aussi les noms anglais de WoW",
+    "et le sexe (race_dwarf_female.jpg, Nain-Femme.png, ClassIcon_Rogue.png...).",
     "Extension libre (.png, .webp, .jpg...), majuscules indifferentes. Taille conseillee :",
     "icones 64 x 64 pixels (carrees) ; portraits 512 x 512 pixels (carres, visage centre).",
     "Une image manquante est remplacee par une silhouette neutre (ou l'image de WoW",
@@ -84,7 +85,7 @@ export function texteImagesAttendues(lignes, quand = new Date()) {
     sortie.push(`=== Dossier ${dossier}\\ ===`, "");
     for (const l of lignes.filter((x) => x.dossier === dossier)) {
       const etat = l.present ? "[ OK ]" : l.obligatoire ? "[ -- ]" : "[ facultatif ]";
-      sortie.push(`  ${etat.padEnd(15)} ${l.fichier.padEnd(42)} ${l.pour}`);
+      sortie.push(`  ${etat.padEnd(15)} ${l.fichier.padEnd(42)} ${l.pour}${l.trouve ? `  (trouve : ${l.trouve})` : ""}`);
     }
     sortie.push("");
   }

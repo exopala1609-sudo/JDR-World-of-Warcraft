@@ -3,7 +3,7 @@ import { EVENEMENTS } from "@partage/protocole.js";
 import { jeu } from "@/core/jeu";
 import { Fenetre } from "@/ui/Fenetre";
 
-type Image = { dossier: string; fichier: string; pour: string; obligatoire: boolean; present: boolean };
+type Image = { dossier: string; fichier: string; pour: string; obligatoire: boolean; present: boolean; trouve: string | null };
 
 /**
  * La fenetre "Images" du MJ : les images que la table cherche (emblemes,
@@ -30,7 +30,7 @@ export function FenetreImagesMJ({ position }: { position: { x: number; y: number
       <p className="images-mj__resume">
         {images === null
           ? "Lecture du dossier..."
-          : `${images.filter((i) => i.present).length} presente(s), ${manquantes} manquante(s)${manquantes ? "" : " : tout y est !"}. Sans image, la table montre une silhouette ou un blason.`}
+          : `${images.filter((i) => i.present).length} presente(s), ${manquantes} manquante(s)${manquantes ? "" : " : tout y est !"}. Sans image, la table montre une silhouette ou un blason. Les noms sont des exemples : les noms anglais de WoW et le sexe (race_dwarf_female...) sont reconnus.`}
       </p>
       <div className="images-mj__actions">
         <label>
@@ -49,7 +49,7 @@ export function FenetreImagesMJ({ position }: { position: { x: number; y: number
               .map((i) => (
                 <div key={i.fichier} className={`images-mj__ligne${i.present ? " images-mj__ligne--ok" : i.obligatoire ? "" : " images-mj__ligne--facultatif"}`}>
                   <span className="images-mj__etat">{i.present ? "✓" : i.obligatoire ? "✗" : "~"}</span>
-                  <code>{i.fichier}</code>
+                  <code title={i.trouve ? `Reconnu : ${i.trouve}` : "Exemple de nom (les noms anglais de WoW marchent aussi)"}>{i.trouve ?? i.fichier}</code>
                   <span>{i.pour}</span>
                 </div>
               ))}

@@ -27,11 +27,12 @@ import { CARACTERISTIQUES } from "@partage/dnd5e.js";
 import { EVENEMENTS } from "@partage/protocole.js";
 import { useTextures, type RoleTexture } from "@/core/textures";
 import { jeu, useJeu } from "@/core/jeu";
-import { urlIcone } from "@/core/medias";
+
 import type { AnnonceTirage, Caracteristique, ChoixOption, Classe, Historique, MethodeCaracteristiques, Race, Referentiel, Table, TirageCreation } from "@/core/types";
 import { AnimationTirage } from "./AnimationTirage";
 import { ImageDefaut } from "@/ui/ImageDefaut";
 import { ChoixMetiers } from "@/jeu/Metiers";
+import { iconeDeRace, imagesPour, nomsDeClasse, portraitsDeRace } from "@partage/noms-images.js";
 import { avecInfobulle, CoucheInfobulle } from "@/ui/InfoBulle";
 
 type Base = Record<Caracteristique, number>;
@@ -121,13 +122,20 @@ function Creation({ referentiel }: { referentiel: Referentiel }) {
   const [bonusAuChoix, setBonusAuChoix] = useState<Caracteristique[]>([]);
   const [nom, setNom] = useState("");
   const [portraits, setPortraits] = useState<string[]>([]);
+  const [icones, setIcones] = useState<string[]>([]); // les images posees a la racine de icones/
+  // L'adresse d'une icone reconnue par son nom (race_dwarf_female.jpg, classe-chaman.png...).
+  const icone = (fichier: string | null | undefined) => (fichier ? `/medias/icones/${encodeURIComponent(fichier)}` : null);
   const [indexPortrait, setIndexPortrait] = useState(0);
   const [erreur, setErreur] = useState("");
   const [envoi, setEnvoi] = useState(false);
 
   // Les images du dossier portraits/ (le serveur en donne la liste).
   useEffect(() => {
-    jeu.demander(EVENEMENTS.PORTRAITS_LISTER).then((r) => r.ok && setPortraits(r.fichiers as string[]));
+    jeu.demander(EVENEMENTS.PORTRAITS_LISTER).then((r) => {
+      if (!r.ok) return;
+      setPortraits(r.fichiers as string[]);
+      setIcones((r.icones as string[] | undefined) ?? []);
+    });
   }, []);
 
   // Dons d'origine proposes en plus (Humain) : ceux du referentiel, sauf celui de l'historique.
@@ -247,7 +255,8 @@ function Creation({ referentiel }: { referentiel: Referentiel }) {
   );
   const loreClasse = (c: Classe) => (lore || !race ? null : (restrictionDeLore(c, race, options) as string | null));
   const apparence: string = apercu?.apparence ?? race?.id ?? "";
-  const portraitsDeLaRace = apparence ? portraits.filter((f) => f.toLowerCase().startsWith(`${apparence}-`) || f.toLowerCase().startsWith(`${apparence}.`)) : [];
+  // Les portraits de cette apparence, du bon sexe ou sans sexe (noms francais ou anglais).
+  const portraitsDeLaRace = race ? (portraitsDeRace(portraits, apparence, race, sexe) as string[]) : [];
   const portrait = portraitsDeLaRace.length ? portraitsDeLaRace[indexPortrait % portraitsDeLaRace.length] : null;
   const probleme =
     !race || !classe
@@ -323,7 +332,12 @@ function Creation({ referentiel }: { referentiel: Referentiel }) {
                 </>
               ))}
             >
-              <Image sources={[urlIcone(f.embleme), textures[`logo-${f.id}`]]} classe="banniere__embleme" defaut="blason" couleur={f.couleur} />
+              <Image
+                sources={[icone(imagesPour(icones, [f.embleme, f.id, f.nom])[0]), textures[`logo-${f.id}`]]}
+                classe="banniere__embleme"
+                defaut="blason"
+                couleur={f.couleur}
+              />
               <span className="banniere__nom">{f.nom}</span>
             </button>
           ))}
@@ -341,8 +355,8 @@ function Creation({ referentiel }: { referentiel: Referentiel }) {
               key={r.id}
               nom={r.nom}
               icones={[
-                apparenceAffichee(r) !== r.id ? urlIcone(`race-${apparenceAffichee(r)}`) : null, // l'icone de la lignee (facultative)
-                urlIcone(r.icone),
+                // L'icone de la lignee ou du peuple, du bon sexe, quel que soit son nom (race_dwarf_female...).
+                icone(iconeDeRace(icones, apparenceAffichee(r), r, sexe) ?? imagesPour(icones, [r.icone])[0]),
                 textures[`portrait-${apparenceAffichee(r)}-${sexe}`] ?? textures[`portrait-${r.id}-${sexe}`],
               ]}
               defaut="silhouette"
@@ -458,7 +472,7 @@ function Creation({ referentiel }: { referentiel: Referentiel }) {
           ) : (
             <div className="creation__portrait-vide">
               <Image
-                sources={race ? [apparence !== race.id ? urlIcone(`race-${apparence}`) : null, urlIcone(race.icone)] : []}
+                sources={race ? [icone(iconeDeRace(icones, apparence, race, sexe) ?? imagesPour(icones, [race.icone])[0])] : []}
                 classe="creation__portrait-icone"
                 defaut="silhouette"
               />
@@ -495,7 +509,7 @@ function Creation({ referentiel }: { referentiel: Referentiel }) {
               <BoutonChoix
                 key={c.id}
                 nom={c.nom}
-                icones={[urlIcone(c.icone), textures[`classe-${c.id}` as RoleTexture]]}
+                icones={[icone(imagesPour(icones, [c.icone, ...nomsDeClasse(c)])[0]), textures[`classe-${c.id}` as RoleTexture]]}
                 defaut="blason"
                 couleur={c.couleur}
                 actif={c.id === classe?.id}
